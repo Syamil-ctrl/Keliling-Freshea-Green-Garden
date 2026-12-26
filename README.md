@@ -12,4 +12,4 @@ Web 3D Freshea Green Garden. Buka `index.html`, tidak perlu proses build.
 
 ## Memasang di Cloudflare Pages
 
-Sambungkan repo ini, lalu kosongkan "Build command" dan "Build output directory". Setiap perubahan di cabang `main` langsung tampil di web.
+Sambungkan repo ini, pilih cabang `main`, isi "Build command" dengan `exit 0`, dan kosongkan "Build output directory". Setiap perubahan di cabang `main` langsung tampil di web.
