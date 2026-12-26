@@ -714,8 +714,8 @@ function frame(now){requestAnimationFrame(frame);if(!ok||!active||document.hidde
  if(stMoving){const e=reduce?1:1-Math.exp(-dt*8);let m=0;for(let i=0;i<st.length;i++){const v=tgt[i]-st[i];if(v){st[i]+=v*e;if(Math.abs(v)>.004)m=1;else st[i]=tgt[i]}}stTex.needsUpdate=true;stMoving=!!m;shadowDirty=true}
  if(S.orbit&&!reduce){const a=Math.sin(now*.00009)*.16*S.orbit,c=Math.cos(a),n=Math.sin(a),x=pos.x-look.x,z=pos.z-look.z;pos.x=look.x+x*c-z*n;pos.z=look.z+x*n+z*c}
  let fov=S.fov,ox=S.ox,oy=S.oy,nr=S.near;const por=W/H<.8;
- if(look3){if(LOOK.cut){const c=wp(2.5,LOOK.cut==='lt1'?1:3.8,6),d=por?17:12.5;pos.set(c.x+Math.sin(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d,c.y+Math.sin(LOOK.pitch)*d,c.z+Math.cos(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d);look.copy(c);fov=48;nr=.5}else{pos.copy(LOOK.p);look.set(Math.sin(LOOK.yaw)*Math.cos(LOOK.pitch),Math.sin(LOOK.pitch),Math.cos(LOOK.yaw)*Math.cos(LOOK.pitch)).add(pos);fov=por?78:68;nr=.05}ox=0;oy=0}
- else if(por&&!fs){fov=lerp(fov*1.22,S.inn>.5?74:fov*1.22,S.inn);if(pos.y>20&&S.pick<.5){q.copy(pos).sub(look).multiplyScalar(1.42).add(look);pos.copy(q)}}
+ if(look3){if(LOOK.cut){const c=wp(2.5,LOOK.cut==='lt1'?1:3.8,6),d=por?17:12.5;pos.set(c.x+Math.sin(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d,c.y+Math.sin(LOOK.pitch)*d,c.z+Math.cos(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d);look.copy(c);fov=48;nr=.5}else{pos.copy(LOOK.p);look.set(Math.sin(LOOK.yaw)*Math.cos(LOOK.pitch),Math.sin(LOOK.pitch),Math.cos(LOOK.yaw)*Math.cos(LOOK.pitch)).add(pos);fov=por?86:68;nr=.05}ox=0;oy=0}
+ else if(por&&!fs&&!api.hp){fov=lerp(fov*1.22,S.inn>.5?74:fov*1.22,S.inn);if(pos.y>20&&S.pick<.5){q.copy(pos).sub(look).multiplyScalar(1.42).add(look);pos.copy(q)}}
  cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(look);cam.fov=fov;cam.near=nr;
  if(por)cam.setViewOffset(W,H,0,oy*H,W,H);else cam.setViewOffset(W,H,-ox*W,0,W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
  const nearH=look3||cam.position.distanceTo(q.set(hx,2,hz))<46;inner.visible=nearH&&S.b>.9&&(S.pick<.4||!!look3);door.visible=S.pick<.4||!!look3;door.rotation.y=-ha+(look3?1.45:S.door*1.5);
@@ -726,7 +726,7 @@ function frame(now){requestAnimationFrame(frame);if(!ok||!active||document.hidde
 
 function size(force){const w=innerWidth,h=innerHeight;if(!force&&w===W&&Math.abs(h-H)<130&&w<900)return;W=w;H=h;R.setSize(W,H,false);cam.aspect=W/H;shadowDirty=true}
 // cari jarak dan titik tengah supaya seluruh siteplan muat di kotak layar r
-function fit(r,az,pol,ox,oy,f){const por=W/H<.8,c=new T.PerspectiveCamera(por?f*1.22:f,W/H,1,3000),v=V(0,0,0),rc=new T.Raycaster();if(por)c.setViewOffset(W,H,0,oy*H,W,H);else c.setViewOffset(W,H,-ox*W,0,W,H);
+function fit(r,az,pol,ox,oy,f){const por=W/H<.8,c=new T.PerspectiveCamera(por&&!api.hp?f*1.22:f,W/H,1,3000),v=V(0,0,0),rc=new T.Raycaster();if(por)c.setViewOffset(W,H,0,oy*H,W,H);else c.setViewOffset(W,H,-ox*W,0,W,H);
  let tx=-2,tz=-2,d=180;const pts=[];D.kav.forEach(k=>{const n=Math.sin(k.a),m=Math.cos(k.a);pts.push([k.o[0],k.o[1]],[k.o[0]-k.dep*n,k.o[1]+k.dep*m])});pts.push([GX,GZ]);
  const set=()=>{const s=Math.sin(pol)*d;c.position.set(tx+Math.sin(az)*s,Math.cos(pol)*d,tz+Math.cos(az)*s);c.lookAt(tx,0,tz);c.updateProjectionMatrix();c.updateMatrixWorld()};
  const gr=(x,y)=>{rc.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),c);const o=rc.ray.origin,e=rc.ray.direction,t=-o.y/e.y;return[o.x+e.x*t,o.z+e.z*t]};
@@ -741,7 +741,7 @@ const kc=d=>{const c=Math.cos(d.a),s=Math.sin(d.a),v=d.dep*.5;return[d.o[0]-v*s,
 
 function init(canvas,opt){
  reduce=opt.reduce;const mob=Math.min(innerWidth,innerHeight)<600;
- R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});pr=Math.min(devicePixelRatio||1,mob?1.6:1.75);R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.LinearToneMapping;R.toneMappingExposure=.66;
+ R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});pr=Math.min(devicePixelRatio||1,mob?((navigator.deviceMemory||8)>=6?2:1.6):1.75);R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.LinearToneMapping;R.toneMappingExposure=.66;
  scene=new T.Scene();scene.fog=new T.Fog('#ffffff',190,820);cam=new T.PerspectiveCamera(45,1,1,1600);
  hemi=new T.HemisphereLight('#fff','#888',1);scene.add(hemi);sun=new T.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.mapSize.set(mob?1536:3072,mob?1536:3072);scene.add(sun,sun.target);
  sky=new T.Mesh(new T.SphereGeometry(1400,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color()},hor:{value:new T.Color()},sc:{value:new T.Color()},sd:{value:V(0,1,0)},bt:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
