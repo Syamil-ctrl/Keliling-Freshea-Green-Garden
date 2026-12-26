@@ -10,6 +10,6 @@ Web 3D Freshea Green Garden. Buka `index.html`, tidak perlu proses build.
 - `ui.js`: tombol, siteplan, cicilan, dan form survey
 - `img/`: foto dan logo
 
-## Memasang di Cloudflare Pages
+## Memasang di Cloudflare
 
-Sambungkan repo ini, pilih cabang `main`, isi "Build command" dengan `exit 0`, dan kosongkan "Build output directory". Setiap perubahan di cabang `main` langsung tampil di web.
+Repo ini tersambung ke Cloudflare Workers dengan nama `keliling-freshea-green-garden`. Pengaturannya ada di `wrangler.jsonc`. Build command dikosongkan, deploy command `npx wrangler deploy`. Setiap perubahan di cabang `main` langsung tampil di web.

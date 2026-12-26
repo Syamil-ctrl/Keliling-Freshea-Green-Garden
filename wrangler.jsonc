@@ -1,0 +1,6 @@
+{
+  // Pengaturan Cloudflare: tampilkan semua file di repo ini sebagai web statis
+  "name": "keliling-freshea-green-garden",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
