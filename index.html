@@ -40,6 +40,7 @@ a{color:var(--green)}:focus-visible{outline:3px solid var(--lime);outline-offset
 header{position:fixed;inset:0 0 auto;z-index:20;height:60px;display:flex;align-items:center;gap:22px;padding-inline:max(2.4vw,14px);background:#fff}
 header .lg{display:flex;align-items:center;gap:10px;font:700 18px/1 "League Spartan",sans-serif;color:var(--deep);text-decoration:none;white-space:nowrap;margin-right:auto}header .lg img{width:36px;height:36px;flex:none}header .btn{white-space:nowrap;flex:none}
 header nav{display:flex;gap:20px}header nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 0}header nav a:hover{color:var(--green)}
+#ms{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border:0;border-radius:10px;background:#eef5e8;color:var(--deep);font-weight:700;font-size:15px;flex:none}#ms:hover{background:#e0eed4}#ms[aria-pressed=true]{background:var(--deep);color:#fff}#ms[aria-pressed=true] .cr{display:none}#ms.mt svg{opacity:.45}
 header .btn{min-height:42px;padding-inline:16px;gap:.28em}header .mb{display:none}@media(max-width:520px){header .mb{display:inline}header .dk{display:none}}
 @media(max-width:820px){header nav{display:none}header .lg{font-size:16px}}
 main{position:relative;z-index:1}
@@ -56,8 +57,9 @@ main{position:relative;z-index:1}
 #awal dl div{display:flex;gap:9px;align-items:baseline}#awal dt{font-size:15px;color:#cfe0d2}#awal dd{margin:0;order:-1;font:700 25px/1 "League Spartan",sans-serif;color:var(--lime)}
 @media(max-width:820px){#awal::before{background:linear-gradient(rgba(16,30,46,.72),rgba(16,30,46,.4) 55%,transparent 78%)}#awal dl{gap:8px 22px}#awal dd{font-size:21px}#awal dt{font-size:13.5px}}
 </style>
-<header><a class="lg" href="#awal"><img src="img/logo.png" alt="">Freshea Green Garden</a>
+<header><a class="lg" href="#awal"><img src="img/logo.png" alt=""><span><span class="l1">Freshea </span>Green Garden</span></a>
 <nav aria-label="Bagian halaman"><a href="#tur">Tur rumah</a><a href="#kavling">Kavling</a><a href="#tipe">Tipe</a><a href="#lokasi">Lokasi</a><a href="#kpr">Cicilan</a></nav>
+<button type="button" id="ms" aria-pressed="false" aria-label="Nyalakan musik"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="cr" d="M3.5 3.5l17 17"/></svg><span class="hpx">Musik</span></button>
 <a class="btn" href="#booking"><span class="dk">Jadwalkan survey</span><span class="mb">Survey</span></a></header>
 
 <style>
@@ -129,6 +131,13 @@ main{position:relative;z-index:1}
 .det{position:absolute;right:max(2.4vw,14px);bottom:16px;width:330px;background:#fff;border-radius:16px;padding:18px;display:grid;gap:12px}.det[hidden]{display:none}.det h3{font-size:28px;padding-right:44px}.det .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1}
 .det .pr{font:700 32px/1 "League Spartan",sans-serif;color:var(--green)}.det .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px;color:var(--mute)}.det .g b{display:block;font-size:17px;color:var(--ink)}.det .a{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}.det .a .btn{padding:0 6px;font-size:15px;white-space:nowrap}
 .zm{position:absolute;right:max(2.4vw,14px);top:76px;display:grid;gap:6px}.zm button{width:44px;height:44px;border:0;border-radius:10px;background:#fff;font-size:20px;font-weight:700;color:var(--deep);display:grid;place-items:center}.zm button:hover{background:#eef6e8}
+.ar{display:grid;gap:6px}#arB{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;min-height:32px;font-size:14.5px;text-align:left}#arB b{margin-left:auto;font-weight:700}#arB .pn{transition:transform .2s}#ar.buka .pn{transform:rotate(180deg)}
+#arG{display:none;grid-template-columns:repeat(3,1fr);gap:4px}#ar.buka #arG{display:grid}#arG button{min-height:40px;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:0 4px;font-weight:600;font-size:13.5px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}#arG small{font-size:12.5px;font-weight:600;color:var(--mute)}#arG button:hover{background:#eef6e8}#arG button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}#arG button[aria-pressed=true] small{color:var(--lime)}#arG .no0{opacity:.5}
+#ls small{display:block}#km{padding:0;border-radius:50%}#kmJ{position:relative;display:block;width:44px;height:44px;transform:rotate(var(--a,0deg))}#kmJ b{position:absolute;top:2px;left:50%;width:14px;margin-left:-7px;text-align:center;font:700 11.5px/14px "Plus Jakarta Sans",sans-serif;color:#b32a1e;transform:rotate(calc(-1*var(--a,0deg)))}#kmJ svg{position:absolute;left:8px;top:12px;width:28px;height:28px}
+.hdp{display:flex;align-items:center;gap:8px;font-size:15px;border-top:1px solid var(--line);padding-top:10px}.hdp svg{flex:none;color:var(--green)}.hdp small{font-size:13.5px;color:var(--mute)}#d2k .t{fill:none}#d2k .v .t{fill:rgba(255,255,255,.95)}#d2k .s .t{fill:#10281a}
+@media(min-width:821px) and (max-height:720px){.pan .hd{padding:14px 18px 8px;gap:8px}#arG button{min-height:34px}.pan .small{display:none}}
+@media(max-height:500px){.pan.arb #fT{display:none}}
+@media(min-width:821px) and (max-width:1000px){#ms .hpx{display:none}#ms{padding:0 11px}header{gap:14px}header nav{gap:14px}}header nav a{white-space:nowrap}
 #lb{position:absolute;inset:0;pointer-events:none;display:none}#lb span{position:absolute;left:0;top:0;font-weight:700;font-size:13px;background:#fff;color:var(--deep);border-radius:6px;padding:2px 7px;white-space:nowrap;will-change:transform}#lb .f{position:absolute;left:0;top:0;border:0;pointer-events:auto;font-weight:700;font-size:13px;border-radius:6px;padding:4px 8px;white-space:nowrap;will-change:transform;background:var(--deep);color:#fff}#lb .f:hover{background:#1c5a39}
 #d2{position:absolute;inset:0;background:#e9f0e2;cursor:grab;touch-action:pan-y;overflow:hidden}#d2[hidden],.lg2[hidden]{display:none!important}#d2:active{cursor:grabbing}#d2:focus-visible{outline-offset:-4px}#d2 svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 #d2k>g{cursor:pointer}#d2k .p{fill:var(--f,#efede7);stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}#d2k .h{fill:rgba(16,40,26,.07)}#d2k .v .h{fill:rgba(255,255,255,.2)}#d2k>g:hover .p{stroke:#10281a;stroke-width:2}#d2k .s .p{stroke:#10281a;stroke-width:2.5}
@@ -141,8 +150,9 @@ main{position:relative;z-index:1}
 <div id="d2" role="application" tabindex="0" aria-label="Siteplan 2D. Geser untuk berpindah, ketuk kavling untuk memilih." hidden></div>
 <div id="d2k0" class="lg2" hidden><span><i style="background:linear-gradient(90deg,#25a81d 25%,#0f7fe8 25% 50%,#ef4e8f 50% 75%,#7a55f0 75%)"></i>Tersedia</span><span><i style="background:#efcf94"></i>Proses</span><span><i style="background:#efede7;box-shadow:inset 0 0 0 1.5px #a9b0a6"></i>Terjual</span><span class="sk"><b id="d2s"></b><em id="d2t">20 m</em></span></div>
 <div class="md" role="group" aria-label="Tampilan siteplan"><button type="button" id="m3" aria-pressed="true">3D</button><button type="button" id="m2" aria-pressed="false">Siteplan 2D</button><button type="button" class="mf" data-fas="semua">Fasilitas</button></div>
-<div class="zm"><button type="button" id="z1" aria-label="Perbesar">+</button><button type="button" id="z2" aria-label="Perkecil">−</button><button type="button" id="z3" aria-label="Kembali ke seluruh siteplan"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
-<div class="pan" id="pan"><div class="hd" id="ph"><button type="button" id="pg" class="hpo" aria-label="Buka atau tutup daftar kavling" aria-expanded="false"></button><div class="pj2"><h2>Pilih kavling</h2><span class="hpo num" id="fN2"></span></div><div class="chips" id="fT" role="group" aria-label="Tipe rumah"></div>
+<div class="zm"><button type="button" id="z1" aria-label="Perbesar">+</button><button type="button" id="z2" aria-label="Perkecil">−</button><button type="button" id="z3" aria-label="Kembali ke seluruh siteplan"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button><button type="button" id="km" aria-label="Kompas, panah merah menunjuk utara. Pilih arah hadap rumah"><span id="kmJ"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 16 12H8z" fill="#d8392b"/><path d="M12 21.8 8 12h8z" fill="#9fb1a3"/></svg><b>U</b></span></button></div>
+<div class="pan" id="pan"><div class="hd" id="ph"><button type="button" id="pg" class="hpo" aria-label="Buka atau tutup daftar kavling" aria-expanded="false"></button><div class="pj2"><h2><span class="hpx">Pilih kavling</span><span class="hpo">Kavling</span></h2><span class="hpo num" id="fN2"></span></div><div class="chips" id="fT" role="group" aria-label="Tipe rumah"></div>
+<div class="ar" id="ar"><button type="button" id="arB" aria-expanded="false" aria-controls="arG"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 16 12H8z" fill="#d8392b"/><path d="M12 21.8 8 12h8z" fill="#9fb1a3"/></svg><span class="hpx">Arah hadap rumah</span><b id="arV">Semua</b><svg class="pn" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button><div id="arG" role="group" aria-label="Arah hadap rumah"></div></div>
 <label class="rg"><span>Harga maksimal <b id="fHv" class="num"></b></span><input type="range" id="fH" min="690" max="1210" step="10" value="1210"></label>
 <p class="small"><span id="fN" class="num"></span> <span id="petaT">Geser peta untuk memutar, ketuk rumah berwarna untuk memilih.</span></p></div><ul id="ls"></ul></div>
 <div class="det" id="det" hidden></div></div></section>
@@ -206,7 +216,7 @@ footer{position:relative;z-index:1;background:var(--deep);color:#dbe8dd;padding:
 <p class="small">Pesan baru terkirim setelah kamu menekan kirim di WhatsApp. Nomor kami <span style="white-space:nowrap">0812-8799-3629</span>.</p></form></section>
 </main>
 <footer><div class="wrap"><div><b style="font:700 22px/1.2 'League Spartan',sans-serif;color:#fff">Freshea Green Garden</b><br>WhatsApp 0812-8799-3629<br>Instagram <a href="https://www.instagram.com/fresheagreengarden" target="_blank" rel="noopener">@fresheagreengarden</a></div>
-<p>Letak, luas, tipe, dan status kavling mengikuti siteplan 15 Desember 2026. Harga adalah estimasi dari luas tanah dan bangunan, harga final mengikuti price list resmi. Model 3D adalah ilustrasi.</p></div></footer>
+<p>Letak, luas, tipe, dan status kavling mengikuti siteplan 15 Desember 2026. Harga adalah estimasi dari luas tanah dan bangunan, harga final mengikuti price list resmi. Arah hadap rumah dihitung dari site plan pengesahan dan citra satelit. Model 3D adalah ilustrasi.</p></div></footer>
 
 <style>
 html.jj header,html.jj main,html.jj footer,html.jj main *{visibility:hidden!important}
@@ -222,7 +232,8 @@ html.jj header,html.jj main,html.jj footer,html.jj main *{visibility:hidden!impo
 :root{--nv:calc(58px + env(safe-area-inset-bottom,0px))}
 .hpx{display:none!important}.hpo{display:block}span.hpo{display:inline}i.k.hpo{display:block}
 html{scroll-padding-top:52px}body{padding-bottom:var(--nv)}
-header{height:52px;padding-inline:14px}header .btn,header nav{display:none}header .lg img{width:32px;height:32px}#ld{top:52px}
+header{height:52px;padding-inline:14px}header .btn,header nav{display:none}header .lg img{width:34px;height:34px}header .lg{font-size:15.5px;line-height:1.02;gap:9px}header .l1{display:block}#ld{top:52px}
+#ms{width:42px;padding:0;justify-content:center;margin-right:112px;transition:margin .2s}.sn0 #ms{margin-right:-4px}
 #bn{position:fixed;inset:auto 0 0;z-index:20;height:var(--nv);padding:0 4px env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.98);border-top:1px solid var(--line)}
 #bn a{display:grid;justify-items:center;align-content:center;gap:3px;color:var(--mute);text-decoration:none;font-weight:600;font-size:12px;line-height:1.1}#bn a[aria-current]{color:var(--green)}#bn a[aria-current] svg{fill:#dff3c4}#bn a[data-n=survey]{color:#12301a;background:var(--lime);margin:6px 2px;border-radius:12px}
 #kt{position:fixed;left:10px;right:10px;bottom:calc(var(--nv) + 10px);z-index:15;max-width:460px;display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 12px;align-items:center;background:#fff;border-radius:16px;padding:15px 14px 13px 16px;overflow:hidden;transition:opacity .2s,visibility .2s}
@@ -236,7 +247,7 @@ html:not(.nogl) .ch>.card,html:not(.nogl) .st>.card,#jb,#ot,html:not(.nogl) #lah
 #awal{padding-bottom:var(--nv)}#awal .in{padding:80px 18px 0;gap:14px}#awal h1{font-size:clamp(33px,9.4vw,44px)}#awal p{font-size:16px;max-width:27em}#awal .act{display:grid;grid-template-columns:1fr 1fr;max-width:400px}#awal .btn{padding:0 10px;min-height:50px}
 #awal dl{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:10px;padding:13px 18px}#awal dl div{display:grid;gap:3px}#awal dd{font-size:22px;white-space:nowrap}#awal dt{font-size:12.5px;line-height:1.25}
 /* suasana */
-#snt{display:flex!important;align-items:center;gap:7px}#sn{top:5px;right:8px;z-index:22;background:none;padding:0}#sn.pk{top:5px;right:8px}#sn #snt{min-height:42px;padding:0 12px;border-radius:10px;background:#eef5e8;color:var(--deep);font-weight:700}
+#snt{display:flex!important;align-items:center;gap:7px}#sn{top:5px;right:8px;z-index:22;background:none;padding:0}#sn.pk{top:5px;right:8px}#sn #snt{min-height:42px;min-width:112px;justify-content:center;padding:0 10px;border-radius:10px;background:#eef5e8;color:var(--deep);font-weight:700}
 #snl{display:none;position:absolute;right:0;top:48px;flex-direction:column;background:#fff;border-radius:14px;padding:5px;width:150px;box-shadow:0 8px 30px rgba(13,53,32,.24)}#sn.buka #snl{display:flex}#snl button{min-height:46px;text-align:left;padding:0 14px;font-size:16px;color:var(--ink)}
 .jj #sn{top:auto;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}.jj #sn #snt{background:#fff;min-height:46px}.jj #snl{top:auto;bottom:52px}
 /* peta kavling */
@@ -245,6 +256,8 @@ html:not(.nogl) .ch>.card,html:not(.nogl) .st>.card,#jb,#ot,html:not(.nogl) #lah
 .pan .hd{padding:0 16px 10px;gap:9px;touch-action:none;flex:none}#pg{border:0;background:none;height:24px;margin:0 -16px;position:relative}#pg::after{content:"";position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#b9c8ba}
 .pj2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:-4px}.pan h2{font-size:24px}#fN2{font-weight:600;font-size:14.5px;color:var(--mute)}.pan .small{display:none}.chips{display:grid;grid-template-columns:repeat(4,1fr)}.chips button{justify-content:center;padding:0 6px;font-size:15px}
 #ls{padding-bottom:12px}
+#ar{display:contents}#arB{position:absolute;right:12px;top:17px;min-height:38px;border-radius:10px;background:#eef5e8;color:var(--deep);padding:0 11px 0 9px;gap:6px;font-size:14.5px}#arB b{margin:0}#arB svg:first-child{width:17px;height:17px}#ar.isi #arB{background:var(--deep);color:#fff}#arG button{min-height:44px;font-size:14.5px}#ar.buka~.rg{display:none}.pj2{justify-content:flex-start;min-height:26px}
+.hdp{padding-top:8px}
 .det{left:8px;right:8px;width:auto;bottom:calc(var(--nv) + 8px);gap:10px;z-index:3;padding:16px}
 .md{top:62px;left:10px;right:auto}.md button{min-height:40px;padding:0 13px;font-size:14.5px}.md .mf{display:none}.zm{top:62px;right:10px;gap:6px}
 #lb span,#lb .f{font-size:12.5px;padding:2px 6px}#lb .f{pointer-events:none}.lg2{left:10px;right:auto;bottom:calc(var(--nv) + 126px);font-size:12.5px;gap:4px 11px;background:rgba(255,255,255,.92);border-radius:10px;padding:6px 10px}.lg2 i{width:18px}
@@ -268,7 +281,7 @@ html.jj #bn,html.jj #kt{visibility:hidden!important}.nogl #kt{display:none}
 
 <script src="data.js"></script><script src="rute.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="mobil.js"></script><script src="scene.js"></script>
+<script src="mobil.js"></script><script src="scene.js"></script><script src="musik.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
