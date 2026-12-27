@@ -27,7 +27,7 @@ class Geo{
   const a=pts[0],b=pts[1],c=pts[2],F=this.F,L=lin(col);
   let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
-  const NX=nx*F[2]-nz*F[3],NZ=nx*F[3]+nz*F[2],o=this.p.length/3,MB=this.polos?32:bahanDari(col,ny);if(MB===13&&!this.ringan)daunDi(this,pts,NX,ny,NZ);
+  const NX=nx*F[2]-nz*F[3],NZ=nx*F[3]+nz*F[2],o=this.p.length/3,MB=this.bhn!=null?this.bhn:this.polos?32:bahanDari(col,ny);if(MB===13&&!this.ringan)daunDi(this,pts,NX,ny,NZ);
   for(const q of pts){this.p.push(F[0]+q[0]*F[2]-q[2]*F[3],q[1]+F[4],F[1]+q[0]*F[3]+q[2]*F[2]);this.n.push(NX,ny,NZ);this.c.push(L[0],L[1],L[2]);this.g.push(this.s,this.y0);this.k.push(this.id,this.lit);this.m.push(MB+(this.dlm?32:0))}
   for(let j=2;j<pts.length;j++)this.i.push(o,o+j-1,o+j)}
  box(x0,x1,y0,y1,z0,z1,col,bottom){
@@ -776,7 +776,7 @@ function focusShadow(){const fd=fs&&fs.c.d<60,near=look3||fd||!fs&&cam.position.
  sun.target.position.copy(f);sun.target.updateMatrixWorld();sun.position.copy(f).addScaledVector(sun.userData.dir,240);R.shadowMap.needsUpdate=true}
 
 function frame(now){requestAnimationFrame(frame);if(!ok||!active||document.hidden)return;const dtJ=clamp((now-last)/1000||.016,0,.15),dt=Math.min(.05,dtJ);last=now;
- suasanaMaju(dt);const kk=reduce?1:1-Math.exp(-dt*5.5);P+=(Pt-P)*kk;if(Math.abs(Pt-P)<.0004)P=Pt;sample(P);if(fs)fasMaju(dt);if(jal)jal(dtJ,pos,look,S);
+ suasanaMaju(dt);if(api.studio){api.studio(dtJ,now);return}const kk=reduce?1:1-Math.exp(-dt*5.5);P+=(Pt-P)*kk;if(Math.abs(Pt-P)<.0004)P=Pt;sample(P);if(fs)fasMaju(dt);if(jal)jal(dtJ,pos,look,S);
  U.uB.value=S.b;road.material.userData.r.value=S.road;U.uPick.value=S.pick;hari(look3&&!LOOK.cut?(look3==='balkon'?.62:.52):look3?.45:S.t,look3?-85:S.azo);
  if(S.pick>.001&&!fs){const e=reduce?1:1-Math.exp(-dt*7);for(const k of['az','pol','dist','tx','tz'])map[k]+=(map['g'+k]-map[k])*e;const s=Math.sin(map.pol),y=Math.cos(map.pol)*map.dist,z=s*map.dist;q.set(map.tx+Math.sin(map.az)*z,y,map.tz+Math.cos(map.az)*z);const w=smooth(S.pick);pos.lerp(q,w);look.lerp(q.set(map.tx,0,map.tz),w)}
  if(stMoving){const e=reduce?1:1-Math.exp(-dt*8);let m=0;for(let i=0;i<st.length;i++){const v=tgt[i]-st[i];if(v){st[i]+=v*e;if(Math.abs(v)>.004)m=1;else st[i]=tgt[i]}}stTex.needsUpdate=true;stMoving=!!m;shadowDirty=true}
@@ -845,6 +845,9 @@ function init(canvas,opt){
  const dv=gw(0,0,-1).sub(gw(0,0,0));let tries=0;while(far.length<(mob?420:760)&&tries++<6000){const a=rnd()*6.283,r=Math.sqrt(rnd())*(tries%3?165:300),x=Math.cos(a)*r*1.25-2,z=Math.sin(a)*r-2;if(near(x,z))continue;const ex=x-GX,ez=z-GZ,al=ex*dv.x+ez*dv.z,ac=Math.abs(ex*dv.z-ez*dv.x);if(al>-4&&ac<8.5+al*.05)continue;if(z>62&&x>-30&&x<70&&z<150)continue;far.push([x,z,1.15+rnd()*1.5])}api.pohonList=tr;alam(tr,far,mob);
  lalin(mob);size(true);addEventListener('resize',()=>size());ok=true;api.ready=true;last=performance.now();requestAnimationFrame(frame)}
 
+// dipakai bedah.js: pembuat geometri, bahan, dan pengolah gambar yang sama dengan adegan utama
+api.studio=null;api.alat={T,Geo,patch,hadap,C,U,lerp,clamp,smooth,R:()=>R,sky:()=>sky,env:()=>PT.rt&&PT.rt.texture,gambar:k=>PP.gambar(k),ex:()=>EX,
+ cahaya(t,az){const w=SN.w;SN.w=0;hari(t,az);SN.w=w;U.uB.value=1;U.uPick.value=0;U.uFas.value=0;U.uBasah.value=0;return{sun,hemi,dir:sun.userData.dir,top:cA,hor:cB}}};
 Object.assign(api,{hemat:()=>[hemat,pr],setJalan(f){jal=f;shadowDirty=true},PADAT,PX,GX,GZ,GA,HD:()=>HD,LL,inPoly,pairs,ukuran:()=>[W,H],suasana,init,fit,setAnchors,setState,explore,fasil,zum,tiba:()=>fs?fs.n:0,drag,pick,project,kc,wp,gw,V,map,S,U,setP(p,now){Pt=p;if(now){P=p}},setActive(a){active=a},getP(){return P},spots:Object.keys(SPOT),dirty(){shadowDirty=true}});
 window.FGG3D=api;
 })();
