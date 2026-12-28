@@ -9,8 +9,10 @@ Web 3D Freshea Green Garden. Buka `index.html`, tidak perlu proses build.
 - `scene.js`, `mobil.js`, `rute.js`: adegan 3D, mobil, dan jalur kendaraan
 - `gambar.js`: pengolah gambar akhir (bayangan sudut, pantulan jalan basah, warna)
 - `jalan.js`: mode Keliling sendiri (jalan bebas, tabrakan, peta kecil)
-- `bedah.js`: Bedah rumah tipe 45 (lapisan rumah, urai, dan rakit). Isi material ada di daftar `LAP`
+- `bedah.js`: Bedah rumah (lapisan rumah, urai, dan rakit) beserta rumah tipe 45. Isi material ada di daftar `LAP`
+- `bedah62.js`: rumah tipe 62 untuk Bedah rumah, fasad coklat. Isi material ada di daftar `LAP`
 - `contoh45.js`: rumah contoh tipe 45 yang bisa dimasuki, berdiri di kavling Chrysanthemum 22 (ganti `KAVLING` untuk memindahkannya)
+- Fasad tiap kavling diatur di `scene.js`, daftar `FASAD` (1 coklat berbalkon, 2 putih, 3 coklat tanpa balkon, 4 serba putih)
 - `aset/`: tekstur dinding, atap, paving, dan rumput
 - `ui.js`: tombol, siteplan, cicilan, dan form survey
 - `img/`: foto dan logo

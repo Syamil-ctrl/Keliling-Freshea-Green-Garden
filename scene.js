@@ -155,23 +155,29 @@ const ABU=['#8d9290','#a3a7a4','#777d7c','#959a97','#aeb1ad'],ABUC=['#a89e8d','#
 function batu(G,x0,x1,y0,y1,z,P,sd){G.box(x0,x1,y0,y1,z-.05,z,P[2]);let n=(sd||0)*7;const h=.22;for(let r=0;y0+r*h<y1-.03;r++){const y=y0+r*h,b=Math.min(y1,y+h-.018);let x=x0-(r%2?.2:0);while(x<x1){const q=.3+((n*37)%5)*.08,a=Math.max(x0,x),c=Math.min(x1,x+q-.018);if(c-a>.03)hadap(G,[[a,y,z-.056],[c,y,z-.056],[c,b,z-.056],[a,b,z-.056]],[x,y,z+3],P[(n*11)%5]);x+=q;n++}}}
 function sirip(G,x0,x1,y0,y1,z){const n=Math.max(4,Math.round((x1-x0)/.55));for(let k=1;k<n;k++){const x=lerp(x0,x1,k/n);G.box(x-.02,x+.02,y0,y1,z-.03,z,'#e4e3dc')}}
 const LAMA=['Clover 1','Tuberose','Dahlia'];
-/* fasad khusus. coklat: Clover 2-1, 2-5, Freesia C7, C10, C11. teras: Freesia C5, C6, C8, C9 (tanpa balkon, kanopi pintu). putih: Clover 2-2 sampai 2-4. polos: Chrysanthemum 2 sampai 11 dan 16 sampai 25 (serba putih, balkon kaca) */
-const FASAD={'Clover 2 1':1,'Clover 2 5':1,'Freesia C7':1,'Freesia C10':1,'Freesia C11':1,'Clover 2 2':2,'Clover 2 3':2,'Clover 2 4':2,'Freesia C5':3,'Freesia C6':3,'Freesia C8':3,'Freesia C9':3};for(let n=2;n<26;n++)if(n<12||n>15)FASAD['Chrysanthemum '+n]=4;
+/* fasad khusus. deret yang menghadap Chrysanthemum semuanya coklat: Freesia C5 sampai C11 dan Tuberose 1 sampai 6.
+   coklat berbalkon: Clover 2-1, 2-5, Freesia C7, C10, C11, Tuberose 2, 4, 5, 6. teras (coklat tanpa balkon, kanopi pintu): Freesia C5, C6, C8, C9, Tuberose 1, 3. putih: Clover 2-2 sampai 2-4. polos: Chrysanthemum 2 sampai 11 dan 16 sampai 25 (serba putih, balkon kaca) */
+const FASAD={'Clover 2 1':1,'Clover 2 5':1,'Freesia C7':1,'Freesia C10':1,'Freesia C11':1,'Clover 2 2':2,'Clover 2 3':2,'Clover 2 4':2,'Freesia C5':3,'Freesia C6':3,'Freesia C8':3,'Freesia C9':3,'Tuberose 1':3,'Tuberose 3':3,'Tuberose 2':1,'Tuberose 4':1,'Tuberose 5':1,'Tuberose 6':1};for(let n=2;n<26;n++)if(n<12||n>15)FASAD['Chrysanthemum '+n]=4;
 function atapSegitiga(G,g,x,w,y0,y,z0,z1,h,isi,bingkai,tb,d0){ // y0 kaki dinding, y tempat kemiringan mulai
  G.prism([[x-w/2,y0],[x+w/2,y0],[x+w/2,y],[x,y+h],[x-w/2,y]],z0,z1,isi);const k=h/(w/2),o=.1;
  const v=tb*Math.hypot(1,k);for(const e of[1,-1])G.prism([[x+e*(w/2+o),y-o*k-v*.35],[x,y+h-v*.35],[x,y+h+v*.65],[x+e*(w/2+o),y-o*k+v*.65]],z0-.13,z1,bingkai);
  G.prism([[x-w/2+.05,y0],[x+w/2-.05,y0],[x+w/2-.05,y],[x,y+h-.1],[x-w/2+.05,y]],z1,z1+d0,'#43474c')}
+// tepi kanan dan kiri tapak rumah pada kedalaman zz. di depan tapak, garis tepinya diteruskan lurus
+function tepiTapak(B){const zs=B.map(p=>p[1]),za=Math.min(...zs),zb=Math.max(...zs),q=zz=>{let l=1e9,r=-1e9;for(let i=0;i<B.length;i++){const p=B[i],n=B[(i+1)%B.length];if((p[1]<=zz)!==(n[1]<=zz)){const x=lerp(p[0],n[0],(zz-p[1])/(n[1]-p[1]));l=Math.min(l,x);r=Math.max(r,x)}}return[r,l]},a=q(za+.02),b=q(za+.52);
+ return{za,zb,zs,R:(t,zz)=>{const s=zz<za+.02?[0,1].map(i=>a[i]+(b[i]-a[i])*(zz-za-.02)/.5):q(Math.min(zz,zb-.005));return lerp(s[0],s[1],t)}}}
 function atapGenteng(G,g,S,B,L,cx,gw,z,zF,gy,gh,tp=.03){ // atap genteng miring ke depan, diapit dinding samping yang naik mengikuti atap; zF bidang dinding depan lantai atas
- const kr='#efe5d3',ck='#54372d',pt=C.pagar,R=(t,zz)=>{const f=(zz-B[1][1])/(B[2][1]-B[1][1]);return lerp(lerp(B[0][0],B[3][0],f),lerp(B[1][0],B[2][0],f),t)};
+ const kr='#efe5d3',ck='#54372d',pt=C.pagar,{R,zb,zs}=tepiTapak(B);
  S(.05);G.y0=g.y0=6.2;const z0=zF-.42,zr=z+2.35,yb=6.22,yr=7.98,n=11;
  G.box(L(.03),L(.97),6.12,6.21,z0+.02,zF,kr,true);G.box(L(.03),L(.97),6.2,6.52,zF-.06,zF+.06,ck);
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,za=lerp(z0,zr,a),zb=lerp(z0,zr,b),ya=lerp(yb,yr,a)+.05,y2=lerp(yb,yr,b);G.face([[R(tp,za),ya-.05,za],[R(1-tp,za),ya-.05,za],[R(1-tp,za),ya,za],[R(tp,za),ya,za]],'#2b2f34');hadap(G,[[R(tp,za),ya,za],[R(1-tp,za),ya,za],[R(1-tp,zb),y2,zb],[R(tp,zb),y2,zb]],[cx,0,z+4],i%2?'#3b4046':'#43494f')}
- const zt=Math.min(z+4.4,B[2][1]-2.6),ze=B[2][1]-.1;hadap(G,[[R(tp,zr),yr,zr],[R(1-tp,zr),yr,zr],[R(1-tp,zt),yr,zt],[R(tp,zt),yr,zt]],[cx,0,z+3],'#3b4046');hadap(G,[[R(tp,zt),yr,zt],[R(1-tp,zt),yr,zt],[R(1-tp,ze),6.3,ze],[R(tp,ze),6.3,ze]],[cx,0,z],'#43494f');
- for(const[a,b]of[[0,tp],[1-tp,1]]){const Q=[[zF-.12,3.14],[zF-.12,6.5],[zr-.05,8.32],[zt+.05,8.32],[ze,6.62],[ze,3.14]],c=[(R(a,z)+R(b,z))/2,5,z+3.6];for(const t of[a,b])hadap(G,Q.map(p=>[R(t,p[0]),p[1],p[0]]),[R((a+b)/2,z+3.6),5,z+3.6],kr);for(let i=0;i<Q.length;i++){const p=Q[i],r=Q[(i+1)%Q.length];hadap(G,[[R(a,p[0]),p[1],p[0]],[R(b,p[0]),p[1],p[0]],[R(b,r[0]),r[1],r[0]],[R(a,r[0]),r[1],r[0]]],c,kr)}}
+ const zt=Math.min(z+4.4,zb-2.6),ze=zb-.1,ZB=[zt,...[...new Set(zs)].filter(v=>v>zt+.02&&v<ze-.02).sort((a,b)=>a-b).flatMap(v=>[v-.01,v+.01]),ze],yB=v=>lerp(yr,6.3,(v-zt)/(ze-zt)); // ZB: atap belakang dipotong di tiap sudut tapak
+ hadap(G,[[R(tp,zr),yr,zr],[R(1-tp,zr),yr,zr],[R(1-tp,zt),yr,zt],[R(tp,zt),yr,zt]],[cx,0,z+3],'#3b4046');for(let i=0;i<ZB.length-1;i++){const p=ZB[i],q=ZB[i+1];hadap(G,[[R(tp,p),yB(p),p],[R(1-tp,p),yB(p),p],[R(1-tp,q),yB(q),q],[R(tp,q),yB(q),q]],[cx,0,z],'#43494f')}
+ for(const[a,b]of[[0,tp],[1-tp,1]]){const Q=[[zF-.12,3.14],[zF-.12,6.5],[zr-.05,8.32],[zt+.05,8.32],[ze,6.62],[ze,3.14]];if(ZB.length>2){const T=v=>v<=zF-.12?6.5:v<zr-.05?lerp(6.5,8.32,(v-zF+.12)/(zr-.05-zF+.12)):v<=zt+.05?8.32:lerp(8.32,6.62,(v-zt-.05)/(ze-zt-.05)),Z=[zF-.12,...zs.filter(v=>v>zF&&v<zt).flatMap(v=>[v-.01,v+.01]),zr-.05,...ZB.map((v,i)=>i?v:v+.05)].sort((a,b)=>a-b);for(let i=0;i<Z.length-1;i++){const p=Z[i],q=Z[i+1],m=(p+q)/2,k=[R((a+b)/2,m),5,m];if(q-p<.004)continue;for(const t of[a,b])hadap(G,[[R(t,p),3.14,p],[R(t,p),T(p),p],[R(t,q),T(q),q],[R(t,q),3.14,q]],k,kr);hadap(G,[[R(a,p),T(p),p],[R(b,p),T(p),p],[R(b,q),T(q),q],[R(a,q),T(q),q]],k,kr)}for(const v of[Z[0],Z[Z.length-1]])hadap(G,[[R(a,v),3.14,v],[R(b,v),3.14,v],[R(b,v),T(v),v],[R(a,v),T(v),v]],[cx,5,z+3.6],kr);continue}
+  const c=[(R(a,z)+R(b,z))/2,5,z+3.6];for(const t of[a,b])hadap(G,Q.map(p=>[R(t,p[0]),p[1],p[0]]),[R((a+b)/2,z+3.6),5,z+3.6],kr);for(let i=0;i<Q.length;i++){const p=Q[i],r=Q[(i+1)%Q.length];hadap(G,[[R(a,p[0]),p[1],p[0]],[R(b,p[0]),p[1],p[0]],[R(b,r[0]),r[1],r[0]],[R(a,r[0]),r[1],r[0]]],c,kr)}}
  {const zk=Math.min(z+5.2,ze-1.4);G.cyl(R(.42,zk),zk,.46,.46,6.9,8.35,'#cf4a22',12,false);G.cyl(R(.42,zk),zk,.47,.18,8.35,8.55,'#2a2c2e',12)}
  S(.065);G.y0=g.y0=6.2;atapSegitiga(G,g,cx,gw,6.2,gy,zF-.3,zF-.05,gh,ck,pt,.17,z-zF+2.3);
  const y=gy+.1;G.box(cx-.33,cx+.33,y,y+.9,zF-.37,zF-.3,pt);G.box(cx-.4,cx+.4,y+.88,y+.98,zF-.41,zF-.3,pt);G.box(cx-.4,cx+.4,y-.08,y+.02,zF-.41,zF-.3,pt);g.box(cx-.24,cx-.02,y+.08,y+.82,zF-.39,zF-.37,'#5a6c74');g.box(cx+.02,cx+.24,y+.08,y+.82,zF-.39,zF-.37,'#5a6c74')}
-function fasadTeras(G,g,d,S,B,w0,w1,w,z){ // Freesia C5, C6, C8, C9
+function fasadTeras(G,g,d,S,B,w0,w1,w,z){ // Freesia C5, C6, C8, C9, Tuberose 1, 3
  const L=t=>w1-t*w,bx=(a,b,y0,y1,z0,z1,c,bt)=>G.box(L(a),L(b),y0,y1,z0,z1,c,bt),kr='#efe5d3',kr2='#ecd8bd',ck='#54372d',pt=C.pagar,zU=z-.75,kc=(a,b,y0,y1,zz,c)=>g.box(L(a),L(b),y0,y1,zz-.03,zz,c||'#5a6c74'),cx=L(.688);
  S(.03);G.y0=g.y0=3.12;G.slab(B,3.12,6.2,kr);
  // lantai dasar: jendela dua daun, pintu utama putih bergaris, jendela kanan, undakan
@@ -189,7 +195,7 @@ function fasadTeras(G,g,d,S,B,w0,w1,w,z){ // Freesia C5, C6, C8, C9
  bx(.515,.862,3.86,5.5,zU-.12,zU-.04,pt);bx(.5,.877,5.48,5.59,zU-.17,zU-.04,pt);for(let k=0;k<3;k++){const a=.531+k*.107;kc(a,a+.098,4.72,5.42,zU-.12);kc(a,a+.098,3.95,4.62,zU-.12)}
  {const r=Math.min(.6,w*.13);G.arch(cx,5.57,r,zU-.14,zU-.04,pt,12);G.arch(cx,5.57,r*.74,zU-.16,zU-.14,'#d8d5cc',12);G.arch(cx,5.57,r*.66,zU-.175,zU-.16,pt,12)}
  atapGenteng(G,g,S,B,L,cx,w*.6,z,zU,6.5,2.35)}
-function fasadCokelat(G,g,d,S,B,w0,w1,w,z,det){ // Clover 2-1, 2-5, Freesia C7, C10, C11
+function fasadCokelat(G,g,d,S,B,w0,w1,w,z,det){ // Clover 2-1, 2-5, Freesia C7, C10, C11, Tuberose 2, 4, 5, 6
  const L=t=>w1-t*w,bx=(a,b,y0,y1,z0,z1,c,bt)=>G.box(L(a),L(b),y0,y1,z0,z1,c,bt),kr='#efe5d3',ck='#54372d',gl='#2f3438',pt=C.pagar,
   kc=(a,b,y0,y1,zz)=>g.box(L(a),L(b),y0,y1,zz-.03,zz,'#5a6c74');
  if(!det){S(.03);G.y0=g.y0=3.12;G.slab(B,3.12,6.2,kr)}
