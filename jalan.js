@@ -37,7 +37,8 @@ function siapkan(){if(site)return;site=G.pairs(D.site);HD=G.HD();G.PADAT.forEach
  {const p=(X,Y)=>{const v=G.wp(X,0,Y);return[v.x,v.z]},b=(a,c)=>daftar({p:[a,c],r:.04,y0:3.2,y1:4.4,i:HD.i});b(p(0,2.7),p(5,2.7));b(p(.02,2.6),p(.02,3.7));b(p(4.98,2.6),p(4.98,3.7))}}
 // titik kosong terdekat dari tujuan
 function kosong(x,z,r){const OR=(G.LL.OR||[]).filter(o=>!o.r&&Math.hypot(o.x-x,o.z-z)<9);for(let R=0;R<14;R+=.4)for(let k=0,n=R?Math.ceil(R*8):1;k<n;k++){const a=k/n*6.2832,X=x+cos(a)*R,Z=z+sin(a)*R;if(!boleh(X,Z)||R<5&&OR.some(o=>Math.hypot(o.x-X,o.z-Z)<2.2))continue;const y=lantai(X,Z,.12);if(bebas(X,Z,y,r||.4))return[X,Z,y]}return null}
-const diContoh=(x,z)=>{const d=HD.d,X=x-d.o[0],Z=z-d.o[1],c=cos(d.a),s=sin(d.a),u=X*c+Z*s,v=-X*s+Z*c,a=(2.475-u)/.99;return{X:a,Y:v,dalam:a>-.02&&a<5.02&&v>3.72&&v<10.45}};
+// rumah contoh terdekat (tipe 62 dan 45) dan posisi pejalan terhadapnya
+const diContoh=(x,z)=>{let r=null;for(const h of G.rumahContoh()){const q=h.masuk(x,z,P.y);q.h=h;if(!r||q.pintu<r.pintu)r=q}return r};
 
 /* ---------- pejalan ---------- */
 const P={x:0,z:0,y:0,ym:0,yaw:0,pit:0,v:0,ph:0,inn:0,pintu:0,vx:0,vz:0},IN={x:0,y:0,lari:false,putar:0},TB={};let on=false,jalanJauh=0,nabrak=0;
@@ -47,12 +48,12 @@ function langkah(dt){ // satu langkah gerak
  const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}const lari=IN.lari||TB.ShiftLeft||TB.ShiftRight,hd=diContoh(P.x,P.z),vm=hd.dalam?1.9:lari?5.6:2.9;
  // yaw 0 menghadap +z; kanan pejalan = (-cos yaw, sin yaw)
  const fx=sin(P.yaw),fz=cos(P.yaw),tx=(fx*my-fz*mx)*vm,tz=(fz*my+fx*mx)*vm,e=1-Math.exp(-dt*(l>.05?9:12));P.vx+=(tx-P.vx)*e;P.vz+=(tz-P.vz)*e;
- let sisa=Math.hypot(P.vx,P.vz)*dt;const n=Math.max(1,Math.ceil(sisa/.12)),x0=P.x,z0=P.z,r=hd.dalam||hd.Y>2.5&&hd.Y<4&&hd.X>0&&hd.X<5?.2:.3;
+ let sisa=Math.hypot(P.vx,P.vz)*dt;const n=Math.max(1,Math.ceil(sisa/.12)),x0=P.x,z0=P.z,r=hd.dalam||hd.teras?.2:.3;
  for(let i=0;i<n;i++){const q=[P.x+P.vx*dt/n,P.z+P.vz*dt/n];dorong(q,P.y,r);if(!boleh(q[0],q[1])||!bebas(q[0],q[1],P.y,r*.6)){nabrak=kena&&kena.batas?1:0;break}P.x=q[0];P.z=q[1];const g=lantai(P.x,P.z,P.y);P.y=g>P.y?g:Math.max(g,P.y-dt/n*5)}
  if(kena&&kena.batas&&l>.3)nabrak=1;const d=Math.hypot(P.x-x0,P.z-z0);jalanJauh+=d;P.v=d/Math.max(dt,.001);P.ph+=d*2.3;P.ym+=(P.y-P.ym)*(1-Math.exp(-dt*14))}
 function kamera(dt,pos,look,S){langkah(dt);const h=diContoh(P.x,P.z),bob=reduce?0:sin(P.ph*2)*.018*Math.min(1,P.v/2.5);
  pos.set(P.x,P.ym+MATA+bob,P.z);const c=cos(P.pit);look.set(sin(P.yaw)*c,sin(P.pit),cos(P.yaw)*c).multiplyScalar(10).add(pos);
- const e=1-Math.exp(-dt*4),dp=Math.hypot(h.X-2.02,h.Y-3.76)<5||h.dalam;P.pintu+=((dp?1:0)-P.pintu)*e;P.inn+=((h.dalam?1:0)-P.inn)*e;const[W,H]=G.ukuran();
+ const e=1-Math.exp(-dt*4),dp=h.pintu<5||h.dalam;P.pintu+=((dp?1:0)-P.pintu)*e;P.inn+=((h.dalam?1:0)-P.inn)*e;const[W,H]=G.ukuran();
  Object.assign(S,{b:1,road:1,pick:0,ox:0,oy:0,orbit:0,near:.06,door:P.pintu,inn:P.inn<.01?0:P.inn,t:.5,azo:-62,fov:lerp(W/H<.8?76:64,W/H<.8?84:72,P.inn)})}
 
 /* ---------- kavling yang sedang dilihat ---------- */
@@ -61,7 +62,7 @@ function bloknya(){let b=null,m=1e9;for(const d of D.kav){const r=Math.hypot(d.o
 
 /* ---------- tujuan ---------- */
 const g=(u,v)=>{const p=G.gw(u,0,v);return[p.x,p.z]};
-const TJ={gate:['Gerbang',()=>[g(.3,-15),g(-.4,9)]],kincir:['Kincir dan kolam',()=>[g(-9.9,12.3),g(-15.6,7.4)]],mushola:['Mushola',()=>[g(-17.5,19.6),g(-26,11)]],parkir:['Parkir bersama',()=>[[15.5,20.5],[24.4,11.4]]],bermain:['Taman bermain',()=>[[74.5,-22.5],[82.8,-20.2]]],contoh:['Rumah contoh',()=>{const a=G.wp(2.3,0,-3.4),b=G.wp(2.1,0,5);return[[a.x,a.z],[b.x,b.z]]}]};
+const TJ={gate:['Gerbang',()=>[g(.3,-15),g(-.4,9)]],kincir:['Kincir dan kolam',()=>[g(-9.9,12.3),g(-15.6,7.4)]],mushola:['Mushola',()=>[g(-17.5,19.6),g(-26,11)]],parkir:['Parkir bersama',()=>[[15.5,20.5],[24.4,11.4]]],bermain:['Taman bermain',()=>[[74.5,-22.5],[82.8,-20.2]]],contoh45:['Rumah contoh 45',()=>{const w=G.rumahContoh().find(h=>h.tipe===45).wp,a=w(1.6,0,-3),b=w(1,0,5);return[[a.x,a.z],[b.x,b.z]]}],contoh:['Rumah contoh 62',()=>{const a=G.wp(2.3,0,-3.4),b=G.wp(2.1,0,5);return[[a.x,a.z],[b.x,b.z]]}]};if(!G.contoh45)delete TJ.contoh45;
 const TEMPAT=[['Gerbang',3.7,67,10],['Kincir dan kolam',19.5,50.5,14],['Mushola',...g(-26,11),13],['Parkir bersama',20,16,8],['Taman bermain',82.6,-20.4,9]];
 function taruh(a,b){siapkan();const q=kosong(a[0],a[1])||kosong(...g(.3,-8));P.x=q[0];P.z=q[1];P.y=P.ym=q[2];P.vx=P.vz=0;P.pit=0;if(b)P.yaw=Math.atan2(b[0]-P.x,b[1]-P.z);P.inn=0}
 const depanKav=d=>{const c=cos(d.a),s=sin(d.a),u=(d.w[0]+d.w[1])/2,f=(v)=>[d.o[0]+u*c-v*s,d.o[1]+u*s+v*c];return[f(-3.6),f(5)]};
@@ -113,10 +114,10 @@ function kabar(t,ms){const h=$('ksH');h.innerHTML=t;h.classList.remove('off');pe
 function kartu(d){if(d===kKav)return;kKav=d;const e=$('ksK');if(!d){e.hidden=true;return}e.hidden=false;const a=d.s===0;e.style.setProperty('--c',a?CT[d.t]:'#b9c8ba');
  e.innerHTML=`<div><b>${esc(d.id||d.b+' '+d.n)}</b><small>Tipe ${d.t}, tanah ${d.lt} m²${a?'<br>Tersedia, estimasi '+jt(d.h$):'<br>'+(d.s===1?'Dalam proses pemesanan':'Sudah terjual')}</small></div>`+(a?'<button class="btn" type="button" id="ksD">Lihat detail</button>':'')}
 function info(now){if(now-tT<180)return;tT=now;if(info.awal&&jalanJauh<1.5&&now<info.awal)pesanT=now+900;if(pesanT&&now>pesanT){info.awal=0;pesanT=0;$('ksH').classList.add('off')}
- const h=diContoh(P.x,P.z),kv=h.dalam?HD.d:lihatKav();let t;if(h.dalam)t=P.y>2.6?'Rumah contoh, lantai atas':'Rumah contoh, lantai dasar';else{const q=TEMPAT.map(e=>[e[0],Math.hypot(e[1]-P.x,e[2]-P.z)-e[3]]).filter(e=>e[1]<0).sort((a,b)=>a[1]-b[1])[0],b=bloknya();t=q?q[0]:kv?'Blok '+kv.b:b?'Blok '+b:'Jalan masuk'}
+ const h=diContoh(P.x,P.z),kv=h.dalam?h.h.d:lihatKav();let t;if(h.dalam)t=`Tipe ${h.h.tipe}, lantai ${P.y>2.6?'atas':'dasar'}`;else{const q=TEMPAT.map(e=>[e[0],Math.hypot(e[1]-P.x,e[2]-P.z)-e[3]]).filter(e=>e[1]<0).sort((a,b)=>a[1]-b[1])[0],b=bloknya();t=q?q[0]:kv?'Blok '+kv.b:b?'Blok '+b:'Jalan masuk'}
  if($('ksW').textContent!==t)$('ksW').textContent=t;kartu(h.dalam?null:kv);petaKecil();
  if(nabrak){nabrak=0;if(!pesanT)kabar('Ini batas proyek',1600)}
- if(!info.c&&!h.dalam&&Math.hypot(h.X-2,h.Y-1)<4.5){info.c=1;kabar('Ini rumah contoh. <b>Pintunya terbuka, masuk saja.</b>',4200)}}
+ if(info.c!==h.h.tipe&&!h.dalam&&h.depan<4.5){info.c=h.h.tipe;kabar('Ini rumah contoh tipe '+h.h.tipe+'. <b>Pintunya terbuka, masuk saja.</b>',4200)}}
 
 /* ---------- kendali ---------- */
 const lepas=()=>{for(const k in TB)TB[k]=0;IN.x=IN.y=0;$('ksJ').firstChild.style.transform='';if(document.pointerLockElement)document.exitPointerLock()};

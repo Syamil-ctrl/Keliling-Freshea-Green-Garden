@@ -269,7 +269,7 @@ function rapat(d,P){if(d.b!=='Freesia'||d.n!=='C9')return P;const t=D.kav.find(k
 function rumah(G,g,d,i,s){
  G.frame(d.o[0],d.o[1],d.a);g.frame(d.o[0],d.o[1],d.a);G.id=g.id=i;const P=pairs(d.p),B=rapat(d,pairs(d.h)),w0=d.w[0],w1=d.w[1],w=w1-w0,z=d.d,cx=(w0+w1)/2,m=i%2?1:-1;
  G.y0=0;G.s=sG(d.o[0]-d.dep*.5*Math.sin(d.a),d.o[1]+d.dep*.5*Math.cos(d.a),15);G.slab(P,.03,.07,C.lot);
- if(d.det)return;
+ if(d.det||d.det45)return;
  const S=o=>{G.s=g.s=s+o};S(0);G.y0=g.y0=.07;G.slab(clipZ(P,z),.07,.1,C.paving);
  const fk=FASAD[d.b+' '+d.n]||(d.t===45&&!LAMA.includes(d.b)?5:0);S(.012);G.slab(B,.07,3.12,fk===2||fk>3?'#f5f3ef':fk?'#efe5d3':C.putih);if(fk){g.y0=.07;[0,fasadCokelat,fasadPutih,fasadTeras,fasadPolos,fasadKotak][fk](G,g,d,S,B,w0,w1,w,z,fk===2||fk>3?i:0);G.s=g.s=-9;return}
  const X=(a,b)=>m>0?[cx+a*w/2,cx+b*w/2]:[cx-b*w/2,cx-a*w/2],px=a=>cx+m*a*w/2;
@@ -319,7 +319,8 @@ function fasadKotak(G,g,d,S,B,w0,w1,w,z,i){ // tipe 45 Fasad 1: kotak balkon put
  {const a=gw*.13,b=6.38+h*.1,k=h*.34,f=(q,zz,c)=>G.prism([[cx-a-q,b-q],[cx+a+q,b-q],[cx+a+q,b+k*.55],[cx,b+k+q*1.3],[cx-a-q,b+k*.55]],zz-.03,zz,c);f(.09,zg,pt);f(.02,zg-.03,'#dcded9');G.box(cx-.025,cx+.025,b,b+k*.9,zg-.075,zg-.06,pt);G.box(cx-a,cx+a,b+k*.45,b+k*.45+.045,zg-.075,zg-.06,pt)}}
 
 /* ---------- rumah contoh: denah tipe 62 dibangun lengkap di Freesia C10 ---------- */
-let prNew=0,gm1,gm2,gm3,HD,hx=0,hz=0,ha=0,door,innerMats=[];
+let prNew=0,gm1,gm2,gm3,HD,hx=0,hz=0,ha=0,door,innerMats=[],cang62;
+let RC=[],RA=null; // semua rumah contoh, dan yang sedang aktif (dimasuki atau paling dekat)
 const PX=X=>2.475-X*.99; // X denah dari kiri ke u lokal
 const wp=(X,y,Y)=>{const c=Math.cos(ha),s=Math.sin(ha),u=PX(X);return V(hx+u*c-Y*s,y,hz+u*s+Y*c)};
 function rumahDetail(d,i,s){
@@ -422,7 +423,7 @@ function rumahDetail(d,i,s){
  // daun pintu
  const doorG=new Geo();doorG.frame(0,0,0);doorG.id=i;doorG.s=s+.07;doorG.box(0,.79,0,2.08,-.02,.025,'#f4f2ec',true);doorG.box(.13,.66,.22,1.94,-.03,-.02,'#6d7f87');doorG.box(.13,.66,.22,1.94,.025,.035,'#6d7f87');doorG.box(.13,.66,1.02,1.07,-.036,-.028,'#f4f2ec');doorG.box(.13,.66,1.02,1.07,.032,.041,'#f4f2ec');doorG.box(.7,.74,.92,1.12,-.07,-.02,'#8b9094');doorG.box(.7,.74,.92,1.12,.025,.07,'#8b9094');
  const M=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.82,side:T.FrontSide})),M2=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.6}));innerMats=[M,M2];
- G.bake=1;const hs=G.mesh(M,true);scene.add(hs);gm2=g.mesh(glass.material,false);scene.add(gm2);inner=new T.Group();inner.add(I.mesh(M2,true));
+ G.bake=1;const hs=cang62=G.mesh(M,true);scene.add(hs);gm2=g.mesh(glass.material,false);scene.add(gm2);inner=new T.Group();inner.add(I.mesh(M2,true));
  door=new T.Group();door.add(doorG.mesh(M2,true));{const h=wp(2.42,F0+.02,FR+.05);door.position.copy(h);door.rotation.y=-ha}scene.add(door);
  // lantai bertekstur
  const lantai=(X0,X1,Y0,Y1,y,t)=>{const w=(X1-X0)*.99,h=Y1-Y0,q=new T.PlaneGeometry(w,h);const uv=q.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*w,uv.getY(k)*h);const m=new T.Mesh(q,new T.MeshStandardMaterial({map:t,roughness:.42}));m.rotation.set(-Math.PI/2,0,-ha,'YXZ');m.rotation.set(0,0,0);const grp=new T.Group();m.rotation.x=-Math.PI/2;grp.add(m);grp.position.copy(wp((X0+X1)/2,y,(Y0+Y1)/2));grp.rotation.y=-ha;m.receiveShadow=true;inner.add(grp);innerMats.push(m.material)};
@@ -737,7 +738,8 @@ let P=0,Pt=0,last=0,active=true,mill=0,reduce=false,frames=0,acc=0,pr=1;
 const SPOT={
  teras:{p:[2.2,1.65,1.1],l:[2.2,1.7,5]},tamu:{p:[2.25,1.62,4.15],l:[.8,.95,6.6]},dapur:{p:[2.25,1.62,6.5],l:[.5,1.15,8.7]},bawah:{p:[2.98,1.66,7.05],l:[4.1,.75,5]},tangga:{p:[1.35,1.66,8.15],l:[3.5,1.35,9.95]},
  anak:{p:[1.45,4.82,6.05],l:[.7,3.95,4.2]},utama:{p:[2.35,4.82,6.05],l:[4.2,4.02,4.7]},mandi:{p:[2.12,4.78,8.05],l:[2.75,4.1,10.2]},balkon:{p:[3.42,4.85,3.05],l:[2.6,3.8,-6]}};
-function explore(k){if(!k){look3=null;LOOK.cut=null;setClip(null);shadowDirty=true;return}
+const pakai=h=>{if(RA===h)return;RA=h;pl.forEach((l,i)=>l.position.copy(h.lampu[i]));shadowDirty=true};
+function explore(k,tipe){if(k&&tipe){if(look3&&LOOK.cut)setClip(null);pakai(RC.find(h=>h.tipe===tipe)||RC[0])}const wp=RA.wp,SPOT=RA.spot;if(!k){look3=null;LOOK.cut=null;setClip(null);shadowDirty=true;return}
  const s=SPOT[k];if(s){setClip(null);LOOK.cut=null;LOOK.p.copy(wp(s.p[0],s.p[1],s.p[2]));const v=wp(s.l[0],s.l[1],s.l[2]).sub(LOOK.p);LOOK.yaw=Math.atan2(v.x,v.z);LOOK.pitch=Math.atan2(v.y,Math.hypot(v.x,v.z))}
  else{LOOK.cut=k;LOOK.yaw=0;LOOK.pitch=.95;setClip(k==='lt1'?2.75:5.7)}look3=k;shadowDirty=true}
 /* ---------- mode fasilitas: terbang ke satu fasilitas, lalu bisa diputar ---------- */
@@ -767,26 +769,28 @@ function fasMaju(dt){const{a,g,c,F}=fs;
  {const b=c.d<60&&fs.n>.9?bebasTembok(look.x,look.y,look.z,pos.x,pos.y,pos.z):1;if(fs.bt==null)fs.bt=1;fs.bt=reduce?b:fs.bt+(b-fs.bt)*(1-Math.exp(-dt*(b<fs.bt?16:4)));if(fs.bt<.999)pos.lerpVectors(look,pos,fs.bt)}
  Object.assign(S,{b:1,road:1,door:0,orbit:0,inn:0,fov:c.fov,t:c.t,azo:c.azo,pick:c.pick<.004?0:c.pick,ox:c.ox,oy:c.oy,near:c.d>60?2:.25});U.uFas.value=c.fas<.004?0:c.fas}
 function zum(f){if(fs){fs.diam=true;const h=W/H<.8?fs.F.hp:1;fs.g.d=clamp(fs.g.d*f,fs.F.d[0],fs.F.d[1]*h)}}
-function setClip(y){R.localClippingEnabled=y!=null;if(y!=null)clip.constant=y;innerMats.forEach(m=>{m.clippingPlanes=y!=null?[clip]:null;m.clipShadows=false;m.needsUpdate=true})}
+function setClip(y){R.localClippingEnabled=y!=null;if(y!=null)clip.constant=y;RA.mats.forEach(m=>{m.clippingPlanes=y!=null?[clip]:null;m.clipShadows=false;m.needsUpdate=true})}
 function drag(dx,dy){if(fs){if(!fs.diam){fs.diam=true;fs.g.az+=0}fs.g.az=clamp(fs.g.az-dx*.0045,fs.az0-(fs.F.rl||fs.F.r),fs.az0+fs.F.r);fs.g.pol=clamp(fs.g.pol-dy*.0035,.14,fs.k==='semua'?1.28:1.36)}else if(look3){LOOK.yaw+=dx*.0042*(LOOK.cut?-1:1);LOOK.pitch=LOOK.cut?clamp(LOOK.pitch+dy*.004,.5,1.5):clamp(LOOK.pitch+dy*.0036,-1.1,1.1)}else{map.gaz-=dx*.0045;map.gpol=clamp(map.gpol-dy*.003,.12,1.2)}}
 
-function focusShadow(){const fd=fs&&fs.c.d<60,near=look3||fd||!fs&&cam.position.y<14,f=near?(look3?wp(2.5,0,6):fd?V(fs.c.x,0,fs.c.z):V(cam.position.x,0,cam.position.z).lerp(look,.35)):V(0,0,-2),r=near?(look3||S.inn>.5?13:34):132;f.y=0;
+function focusShadow(){const fd=fs&&fs.c.d<60,near=look3||fd||!fs&&cam.position.y<14,f=near?(look3?RA.potong(0):fd?V(fs.c.x,0,fs.c.z):V(cam.position.x,0,cam.position.z).lerp(look,.35)):V(0,0,-2),r=near?(look3||S.inn>.5?13:34):132;f.y=0;
  const st2=near?3:1;f.x=Math.round(f.x/st2)*st2;f.z=Math.round(f.z/st2)*st2;const key=[f.x,f.z,r,sun.userData.dir.x.toFixed(3),sun.userData.dir.y.toFixed(3),sun.userData.dir.z.toFixed(3),U.uB.value.toFixed(4),U.uPick.value.toFixed(3),look3,U.uFas.value>0].join();
  if(key===focusShadow.k&&!shadowDirty&&!stMoving)return;focusShadow.k=key;shadowDirty=false;const c=sun.shadow.camera;if(c.right!==r){c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=520;c.updateProjectionMatrix();sun.shadow.normalBias=r>100?.35:.05;sun.shadow.bias=r>100?-.0006:-.0004;sun.shadow.radius=r>100?1.6:2.5}
  sun.target.position.copy(f);sun.target.updateMatrixWorld();sun.position.copy(f).addScaledVector(sun.userData.dir,240);R.shadowMap.needsUpdate=true}
 
 function frame(now){requestAnimationFrame(frame);if(!ok||!active||document.hidden)return;const dtJ=clamp((now-last)/1000||.016,0,.15),dt=Math.min(.05,dtJ);last=now;
  suasanaMaju(dt);if(api.studio){api.studio(dtJ,now);return}const kk=reduce?1:1-Math.exp(-dt*5.5);P+=(Pt-P)*kk;if(Math.abs(Pt-P)<.0004)P=Pt;sample(P);if(fs)fasMaju(dt);if(jal)jal(dtJ,pos,look,S);
+ if(look3)S.pick=0; // di dalam rumah contoh, warna dan tinggi mode pilih kavling tidak dipakai
  U.uB.value=S.b;road.material.userData.r.value=S.road;U.uPick.value=S.pick;hari(look3&&!LOOK.cut?(look3==='balkon'?.62:.52):look3?.45:S.t,look3?-85:S.azo);
  if(S.pick>.001&&!fs){const e=reduce?1:1-Math.exp(-dt*7);for(const k of['az','pol','dist','tx','tz'])map[k]+=(map['g'+k]-map[k])*e;const s=Math.sin(map.pol),y=Math.cos(map.pol)*map.dist,z=s*map.dist;q.set(map.tx+Math.sin(map.az)*z,y,map.tz+Math.cos(map.az)*z);const w=smooth(S.pick);pos.lerp(q,w);look.lerp(q.set(map.tx,0,map.tz),w)}
  if(stMoving){const e=reduce?1:1-Math.exp(-dt*8);let m=0;for(let i=0;i<st.length;i++){const v=tgt[i]-st[i];if(v){st[i]+=v*e;if(Math.abs(v)>.004)m=1;else st[i]=tgt[i]}}stTex.needsUpdate=true;stMoving=!!m;shadowDirty=true}
  if(S.orbit&&!reduce){const a=Math.sin(now*.00009)*.16*S.orbit,c=Math.cos(a),n=Math.sin(a),x=pos.x-look.x,z=pos.z-look.z;pos.x=look.x+x*c-z*n;pos.z=look.z+x*n+z*c}
  let fov=S.fov,ox=S.ox,oy=S.oy,nr=S.near;const por=W/H<.8;
- if(look3){if(LOOK.cut){const c=wp(2.5,LOOK.cut==='lt1'?1:3.8,6),d=por?17:12.5;pos.set(c.x+Math.sin(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d,c.y+Math.sin(LOOK.pitch)*d,c.z+Math.cos(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d);look.copy(c);fov=48;nr=.5}else{pos.copy(LOOK.p);look.set(Math.sin(LOOK.yaw)*Math.cos(LOOK.pitch),Math.sin(LOOK.pitch),Math.cos(LOOK.yaw)*Math.cos(LOOK.pitch)).add(pos);fov=por?86:68;nr=.05}ox=0;oy=0}
+ if(look3){if(LOOK.cut){const ha=RA.a,c=RA.potong(LOOK.cut==='lt1'?1:3.8),d=por?17:12.5;pos.set(c.x+Math.sin(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d,c.y+Math.sin(LOOK.pitch)*d,c.z+Math.cos(LOOK.yaw+ha*-1+Math.PI*.9)*Math.cos(LOOK.pitch)*d);look.copy(c);fov=48;nr=.5}else{pos.copy(LOOK.p);look.set(Math.sin(LOOK.yaw)*Math.cos(LOOK.pitch),Math.sin(LOOK.pitch),Math.cos(LOOK.yaw)*Math.cos(LOOK.pitch)).add(pos);fov=por?86:68;nr=.05}ox=0;oy=0}
  else if(por&&!fs&&!api.hp&&!jal){fov=lerp(fov*1.22,S.inn>.5?74:fov*1.22,S.inn);if(pos.y>20&&S.pick<.5){q.copy(pos).sub(look).multiplyScalar(1.42).add(look);pos.copy(q)}}
  cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(look);cam.fov=fov;cam.near=nr;
  if(por)cam.setViewOffset(W,H,0,oy*H,W,H);else cam.setViewOffset(W,H,-ox*W,0,W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
- const nearH=look3||cam.position.distanceTo(q.set(hx,2,hz))<46;inner.visible=nearH&&S.b>.9&&(S.pick<.4||!!look3);door.visible=S.pick<.4||!!look3;door.rotation.y=-ha+(look3?1.45:S.door*1.5);
+ if(!look3&&RC.length>1){let m=RC[0],b=1e9;for(const h of RC){const v=cam.position.distanceTo(h.pusat)-(h===RA?1.5:0);if(v<b){b=v;m=h}}pakai(m)}
+ for(const h of RC){const ini=RA===h,ada=!(look3&&LOOK.cut)||ini,dekat=look3?ini||cam.position.distanceTo(h.pusat)<46&&ada:cam.position.distanceTo(h.pusat)<46,v=dekat&&S.b>.9&&(S.pick<.4||!!look3);h.inner.visible=v;if(h.kacaJauh)h.kacaJauh.visible=!v&&ada;h.cangkang.forEach(m=>m.visible=ada);h.pintu.visible=(S.pick<.4||!!look3)&&ada;h.pintu.rotation.y=-h.a+h.arah*(ini?look3?1.45:S.door*1.5:0)}
  const pn=look3?1:S.inn,nt=U.uNight.value;if(api.nyala)api.nyala.emissiveIntensity=.2+nt*.7;pl.forEach(l=>{l.intensity=Math.max(pn*(2.2+nt*3.6),S.b>.9?nt*4.6:0)});hemi.intensity*=1+pn*.95;{const v=!(look3&&LOOK.cut);if(solid.visible!==v){solid.visible=gm1.visible=gm2.visible=gm3.visible=v;shadowDirty=true}}hemi.groundColor.lerp(cA.set('#e2d8c8'),pn*.85);hemi.color.lerp(cA.set('#fff4e6'),pn*.6);
  if(!reduce)mill+=dt*.55;blades.rotation.z=mill;blades.visible=S.b>-.2&&S.pick<.99;{const g=smooth((S.b+.36)/.25);api.tr.visible=g>.01&&!(look3&&LOOK.cut);api.tr.scale.y=Math.max(.01,g)}soil.visible=S.road<1;
  {const e=look3?0:fs?Math.max(S.pick,clamp((fs.c.d-45)/110,0,1)):S.pick;scene.fog.near=lerp(190,1100,e);scene.fog.far=lerp(820,3200,e)}if(prNew){R.setPixelRatio(prNew);aturPP();prNew=0}LL.maju(dt);focusShadow();pantulan(now);sky.position.copy(cam.position);{const e=PT.rt&&PT.rt.texture;if(e&&scene.environment!==e)scene.environment=e}U.uJam.value=now/1000%1000;hemi.intensity*=.8;PP.gambar({cam,scene,t:now/1000,malam:clamp(U.uNight.value-.55,0,1)*.55,basah:look3?0:U.uBasah.value,dalam:0,lampu:[],kabut:[0,0,0],top:cA,hor:cB,ex:lerp(EX,EX*1.25,clamp(U.uNight.value,0,1)),vg:.26});api.onframe&&api.onframe(P,S);
@@ -832,7 +836,9 @@ function init(canvas,opt){
  {const g=new T.PlaneGeometry(8.6,90);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*8.6,u.getY(i)*90);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:TXL.pc,normalMap:TXL.pn,roughness:1}));m.material.onBeforeCompile=jalanBasah;m.rotation.x=-Math.PI/2;const gp=new T.Group();gp.add(m);gp.position.copy(gw(0,.02,-45));gp.rotation.y=-GA;m.receiveShadow=true;scene.add(gp)}
  // bangunan
  const G=new Geo(),g=new Geo();G.rek=1;const ms=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.86})),mg=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:.25}));
- glass={material:mg};const N=D.kav.length;D.kav.forEach((d,i)=>{d._p=pairs(d.p);d.det=d.b==='Freesia'&&d.n==='C10';g.lit=rnd()<.72?.75+rnd()*.5:0;rumah(G,g,d,i,.01+(i/N)*.9);if((i*7)%10<9||d.det){G.frame(d.o[0],d.o[1],d.a);lampu(G,(d.w[0]+d.w[1])/2,2.7,d.d-.95,5.6,1.25)}if(d.det)rumahDetail(d,i,.01+(i/N)*.9)});
+ glass={material:mg};const N=D.kav.length;D.kav.forEach((d,i)=>{d._p=pairs(d.p);d.det=d.b==='Freesia'&&d.n==='C10';d.det45=!!api.contoh45&&d.b+' '+d.n===api.contoh45.kavling;g.lit=rnd()<.72?.75+rnd()*.5:0;rumah(G,g,d,i,.01+(i/N)*.9);if((i*7)%10<9||d.det||d.det45){G.frame(d.o[0],d.o[1],d.a);lampu(G,(d.w[0]+d.w[1])/2,2.7,d.d-.95,5.6,1.25)}if(d.det)rumahDetail(d,i,.01+(i/N)*.9);if(d.det45)RC.push(api.contoh45.bangun(d,i,.01+(i/N)*.9,scene,glass,PADAT))});
+ RC.unshift({tipe:62,d:HD.d,i:HD.i,a:ha,wp,spot:SPOT,inner,mats:innerMats,pintu:door,arah:1,cangkang:[cang62],pusat:wp(2.5,2,3.6),potong:y=>wp(2.5,y,6),lampu:pl.map(l=>l.position.clone()),
+  masuk:(x,z)=>{const X=x-hx,Z=z-hz,c=Math.cos(ha),s=Math.sin(ha),a=(2.475-X*c-Z*s)/.99,Y=-X*s+Z*c;return{X:a,Y,dalam:a>-.02&&a<5.02&&Y>3.72&&Y<10.45,pintu:Math.hypot(a-2.02,Y-3.76),teras:Y>2.5&&Y<4&&a>0&&a<5,depan:Math.hypot(a-2,Y-1)}}});RA=RC[0];
  g.lit=0;const tr=[];sarana(G,g);taman(G,tr);G.bake=1;solid=G.mesh(ms,true);gm1=g.mesh(mg,false);scene.add(solid,gm1);gm3=GT.mesh(patch(new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.34,roughness:.08,metalness:.1,depthWrite:false})),false,false);gm3.renderOrder=3;scene.add(gm3);
  // baling kincir
  {const b=new Geo();b.s=-9;for(let i=0;i<4;i++){const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a),pt=(x,y)=>[x*c-y*s,x*s+y*c];b.prism([pt(-.06,0),pt(.06,0),pt(.05,3.9),pt(-.05,3.9)],0,.08,'#ffffff');for(let y=.9;y<3.9;y+=.3)b.prism([pt(.05,y),pt(.75,y),pt(.75,y+.06),pt(.05,y+.06)],.01,.05,'#ffffff');b.prism([pt(.72,.9),pt(.78,.9),pt(.78,3.9),pt(.72,3.9)],0,.05,'#ffffff')}b.cyl(0,0,.2,.2,0,.1,'#ddd',8);const m=b.mesh(ms,false);blades=new T.Group();blades.add(m);const h=new T.Group();h.position.copy(gw(-15.6,7.5,6.05));h.rotation.y=-GA;h.add(blades);scene.add(h)}
@@ -848,6 +854,6 @@ function init(canvas,opt){
 // dipakai bedah.js: pembuat geometri, bahan, dan pengolah gambar yang sama dengan adegan utama
 api.studio=null;api.alat={T,Geo,patch,hadap,C,U,lerp,clamp,smooth,R:()=>R,sky:()=>sky,env:()=>PT.rt&&PT.rt.texture,gambar:k=>PP.gambar(k),ex:()=>EX,
  cahaya(t,az){const w=SN.w;SN.w=0;hari(t,az);SN.w=w;U.uB.value=1;U.uPick.value=0;U.uFas.value=0;U.uBasah.value=0;return{sun,hemi,dir:sun.userData.dir,top:cA,hor:cB}}};
-Object.assign(api,{hemat:()=>[hemat,pr],setJalan(f){jal=f;shadowDirty=true},PADAT,PX,GX,GZ,GA,HD:()=>HD,LL,inPoly,pairs,ukuran:()=>[W,H],suasana,init,fit,setAnchors,setState,explore,fasil,zum,tiba:()=>fs?fs.n:0,drag,pick,project,kc,wp,gw,V,map,S,U,setP(p,now){Pt=p;if(now){P=p}},setActive(a){active=a},getP(){return P},spots:Object.keys(SPOT),dirty(){shadowDirty=true}});
+Object.assign(api,{hemat:()=>[hemat,pr],setJalan(f){jal=f;shadowDirty=true},PADAT,PX,GX,GZ,GA,HD:()=>HD,rumahContoh:()=>RC,LL,inPoly,pairs,ukuran:()=>[W,H],suasana,init,fit,setAnchors,setState,explore,fasil,zum,tiba:()=>fs?fs.n:0,drag,pick,project,kc,wp,gw,V,map,S,U,setP(p,now){Pt=p;if(now){P=p}},setActive(a){active=a},getP(){return P},spots:Object.keys(SPOT),dirty(){shadowDirty=true}});
 window.FGG3D=api;
 })();
