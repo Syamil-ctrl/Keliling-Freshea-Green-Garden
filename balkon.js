@@ -40,7 +40,7 @@ const SITE=D.site.reduce((r,v,i,A)=>(i%2||r.push([v,A[i+1]]),r),[]);
 function keLuar(d){const x=Math.sin(M.yaw),z=Math.cos(M.yaw);for(let s=2;s<70;s+=.5){const X=M.p[0]+x*s,Z=M.p[2]+z*s;for(const k of D.kav){if(k===d)continue;const a=X-k.o[0],b=Z-k.o[1],c=Math.cos(k.a),q=Math.sin(k.a);if(k._p&&G.inPoly(k._p,a*c+b*q,-a*q+b*c))return false}if(!G.inPoly(SITE,X,Z))return true}return false}
 function isi(d){kav=d;M=G.mataRumah(d);const a=((d.hd%360)+360)%360;
  $('bkJ').textContent=`Dari ${NM[M.nama]} ${id(d)}`;
- $('bkS').textContent=`Tipe ${d.t}, menghadap ${d.ar.map(i=>AR[i]).join(' atau ')}. Matahari pagi dari ${sisi(90-a)}, sore dari ${sisi(270-a)}.`;
+ $('bkS').textContent=`Tipe ${d.t}, menghadap ${d.ar.map(i=>AR[i]).join(' agak ')}. Matahari pagi dari ${sisi(90-a)}, sore dari ${sisi(270-a)}.`;
  const L=D.kav.filter(k=>k.b===d.b&&(k.s===0||k===d)).sort((a,b)=>a.n.localeCompare(b.n,'id',{numeric:true}));$('bkL').innerHTML=L.length>1?L.map(k=>`<button type="button" data-k="${esc(id(k))}" aria-pressed="${k===d}">${esc(id(k))}</button>`).join(''):'';
  const b=$('bkL').querySelector('[aria-pressed=true]');if(b)b.scrollIntoView({block:'nearest',inline:'center'});
  $('bkC').textContent=keLuar(d)?'Rumah ini menghadap ke luar kompleks. Lahan dan pohon di depannya hanya ilustrasi, lihat aslinya saat survey.':'Ilustrasi saat semua rumah sudah berdiri. Pohon dan bukit di luar kompleks bukan aslinya.';
