@@ -1,6 +1,11 @@
 {
-  // Pengaturan Cloudflare: tampilkan semua file di repo ini sebagai web statis
+  // Pengaturan Cloudflare: semua file di repo ini tampil sebagai web statis,
+  // kecuali /api/* yang dijalankan server/worker.js (catatan kunjungan anonim)
   "name": "keliling-freshea-green-garden",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." }
+  "main": "server/worker.js",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "STATISTIK", "class_name": "Statistik" }] },
+  // Jangan dihapus: tanda bahwa penyimpanan "Statistik" sudah dibuat
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Statistik"] }]
 }
