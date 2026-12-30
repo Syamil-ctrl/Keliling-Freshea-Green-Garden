@@ -324,6 +324,12 @@ function fasadKotak(G,g,d,S,B,w0,w1,w,z,i){ // tipe 45 Fasad 1: kotak balkon put
  S(.065);const gw=w*.84,h=gw*.98,zg=zB-.03;atapSegitiga(G,g,cx,gw,6.32,6.38,zg,zg+.2,h,pu,lis,.17,2.5);
  {const a=gw*.13,b=6.38+h*.1,k=h*.34,f=(q,zz,c)=>G.prism([[cx-a-q,b-q],[cx+a+q,b-q],[cx+a+q,b+k*.55],[cx,b+k+q*1.3],[cx-a-q,b+k*.55]],zz-.03,zz,c);f(.09,zg,pt);f(.02,zg-.03,'#dcded9');G.box(cx-.025,cx+.025,b,b+k*.9,zg-.075,zg-.06,pt);G.box(cx-a,cx+a,b+k*.45,b+k*.45+.045,zg-.075,zg-.06,pt)}}
 
+// titik mata untuk Pemandangan dari rumah (balkon.js): balkon, jendela lantai atas (fasad tanpa balkon), atau teras (tipe 39 satu lantai)
+function mataRumah(d){const i=D.kav.indexOf(d),fk=FASAD[d.b+' '+d.n]||(d.t===45&&!LAMA.includes(d.b)?5:0),w0=d.w[0],w1=d.w[1],w=w1-w0,z=d.d,L=t=>w1-t*w,m=i%2?1:-1,px=a=>(w0+w1)/2+m*a*w/2,
+  [n,u,y,v]=fk===1?['balkon',L(.695),4.72,z-.23]:fk===2?['balkon',L(.5),4.72,z-.23]:fk===3?['jendela',L(.69),4.72,z-1]:fk===4?['balkon',L(.5),4.94,z-.24]:fk===5?['balkon',L(.5),4.82,z-.24]:d.t===39?['teras',px(-.36),1.66,z-.62]:d.t===52?['jendela',px(-.2),4.72,z-.3]:d.t===62?['balkon',px(-.155),4.72,z-.23]:['balkon',(w0+w1)/2,4.72,z-.23],
+  c=Math.cos(d.a),s=Math.sin(d.a);let p=[d.o[0]+u*c-v*s,y,d.o[1]+u*s+v*c];const h=RC.find(h=>h.d===d&&h.spot&&h.spot.balkon);if(h){const q=h.spot.balkon.p,k=h.wp(q[0],q[1],q[2]);p=[k.x,k.y,k.z]}
+  return{nama:n,p,yaw:Math.atan2(s,-c)}}
+
 /* ---------- rumah contoh: denah tipe 62 dibangun lengkap di Freesia C10 ---------- */
 let prNew=0,gm1,gm2,gm3,HD,hx=0,hz=0,ha=0,door,innerMats=[],cang62;
 let RC=[],RA=null; // semua rumah contoh, dan yang sedang aktif (dimasuki atau paling dekat)
@@ -568,9 +574,10 @@ const SUA={
 const cA=new T.Color(),cB=new T.Color(),AG=['si','hi','el','az','n','bt'],WG=['top','hor','sun','gr'],HA=wrn({top:'#000',hor:'#000',sun:'#000',gr:'#000',bt:0}),SN={k:null,w:0,c:null};
 function suasana(k){if(k===SN.k)return;if(k){if(!SN.c||SN.w<.01)SN.c={...SUA[k],top:SUA[k].top.clone(),hor:SUA[k].hor.clone(),sun:SUA[k].sun.clone(),gr:SUA[k].gr.clone()}}SN.k=k||null}
 function suasanaMaju(dt){const g=SN.k?1:0,e=reduce?1:1-Math.exp(-dt*3.6);SN.w+=(g-SN.w)*e;if(Math.abs(g-SN.w)<.003)SN.w=g;if(SN.k){const t=SUA[SN.k];AG.forEach(q=>{SN.c[q]+=(t[q]-SN.c[q])*e;if(Math.abs(t[q]-SN.c[q])<.002)SN.c[q]=t[q]});WG.forEach(q=>SN.c[q].lerp(t[q],e))}}
+let MT=null; // arah matahari menurut mata angin {az, el}, dipakai balkon.js. selain itu arahnya mengikuti cerita
 function hari(t,azo){let i=0;while(i<HARI.length-2&&t>HARI[i+1].t)i++;const a=HARI[i],b=HARI[i+1],e=clamp((t-a.t)/(b.t-a.t),0,1),H=HA;for(const k of AG)H[k]=k==='bt'?0:lerp(a[k],b[k],e);for(const k of WG)H[k].copy(a[k]).lerp(b[k],e);
  if(SN.w>0){for(const k of AG)H[k]=lerp(H[k],SN.c[k],SN.w);for(const k of WG)H[k].lerp(SN.c[k],SN.w)}
- const el=H.el*Math.PI/180,az=(H.az+(azo||0))*Math.PI/180,dir=V(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)),u=sky.material.uniforms;
+ if(MT){H.el=MT.el;H.az=MT.az;azo=0}const el=H.el*Math.PI/180,az=(H.az+(azo||0))*Math.PI/180,dir=V(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)),u=sky.material.uniforms;
  sun.userData.dir=dir;sun.color.copy(H.sun);sun.intensity=H.si;hemi.intensity=H.hi;cA.copy(H.top);cB.copy(H.hor);
  hemi.color.copy(cA).lerp(cB,.45).lerp(new T.Color('#ffffff'),lerp(.35,.12,H.bt));hemi.groundColor.copy(H.gr);u.top.value.copy(cA);u.hor.value.copy(cB);u.sc.value.copy(sun.color);u.sd.value.copy(dir);u.bt.value=H.bt;
  scene.fog.color.copy(cB).lerp(cA,.18);U.uNight.value=H.n;U.uBasah.value=lerp(0,1,clamp(H.n*1.25,0,1))}
@@ -860,6 +867,6 @@ function init(canvas,opt){
 // dipakai bedah.js: pembuat geometri, bahan, dan pengolah gambar yang sama dengan adegan utama
 api.studio=null;api.alat={T,Geo,patch,hadap,C,U,lerp,clamp,smooth,R:()=>R,sky:()=>sky,env:()=>PT.rt&&PT.rt.texture,gambar:k=>PP.gambar(k),ex:()=>EX,
  cahaya(t,az){const w=SN.w;SN.w=0;hari(t,az);SN.w=w;U.uB.value=1;U.uPick.value=0;U.uFas.value=0;U.uBasah.value=0;return{sun,hemi,dir:sun.userData.dir,top:cA,hor:cB}}};
-Object.assign(api,{hemat:()=>[hemat,pr],setJalan(f){jal=f;shadowDirty=true},PADAT,PX,GX,GZ,GA,HD:()=>HD,rumahContoh:()=>RC,LL,inPoly,pairs,ukuran:()=>[W,H],suasana,init,fit,setAnchors,setState,explore,fasil,zum,tiba:()=>fs?fs.n:0,drag,pick,project,kc,wp,gw,V,map,S,U,setP(p,now){Pt=p;if(now){P=p}},setActive(a){active=a},getP(){return P},spots:Object.keys(SPOT),dirty(){shadowDirty=true}});
+Object.assign(api,{hemat:()=>[hemat,pr],setJalan(f){jal=f;shadowDirty=true},mataRumah,matahari(m){MT=m},waktu:()=>SN.k,PADAT,PX,GX,GZ,GA,HD:()=>HD,rumahContoh:()=>RC,LL,inPoly,pairs,ukuran:()=>[W,H],suasana,init,fit,setAnchors,setState,explore,fasil,zum,tiba:()=>fs?fs.n:0,drag,pick,project,kc,wp,gw,V,map,S,U,setP(p,now){Pt=p;if(now){P=p}},setActive(a){active=a},getP(){return P},spots:Object.keys(SPOT),dirty(){shadowDirty=true}});
 window.FGG3D=api;
 })();
