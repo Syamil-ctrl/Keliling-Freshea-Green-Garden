@@ -78,7 +78,9 @@ const stTex=new T.DataTexture(st,256,2,T.RGBAFormat,T.FloatType);stTex.needsUpda
 const U={uB:{value:1},uPick:{value:0},uState:{value:stTex},uNight:{value:0},uFas:{value:0},uBasah:{value:0},uHujan:{value:0},uJam:{value:0},uLC:{value:null},uLN:{value:null}};
 const TXL={};for(const[k,c]of[['pc',1],['pn',0],['rc',1],['rn',0]]){const t=TXL[k]=new T.DataTexture(new Uint8Array(c?[150,150,145,255]:[128,128,255,255]),1,1);if(c)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true}
 const polosArr=(a)=>{const d=new Uint8Array(13*4);for(let i=0;i<13;i++)d.set(a,i*4);const t=new T.DataArrayTexture(d,1,1,13);t.format=T.RGBAFormat;t.needsUpdate=true;return t};
-const muatLapis=(uk,siap)=>{const f=(n,cb)=>{const i=new Image();i.onload=()=>cb(i);i.src='aset/'+n};
+// tekstur versi HP: lapisan dinding sudah 256 px, paving dalam format lebih hemat
+const HPT={'lapis_c.webp':'lapis_c_hp.webp','lapis_n.webp':'lapis_n_hp.webp','paving_c.jpg':'paving_c_hp.webp','paving_n.jpg':'paving_n_hp.webp'};
+const muatLapis=(uk,siap)=>{const f=(n,cb)=>{const i=new Image();i.onload=()=>cb(i);i.src='aset/'+(uk<512&&HPT[n]||n)};
  const larik=(im,srgb)=>{const k=im.width,L=Math.round(im.height/k),d=new Uint8Array(uk*uk*4*L),cv=document.createElement('canvas');cv.width=cv.height=uk;const x=cv.getContext('2d',{willReadFrequently:true});for(let i=0;i<L;i++){x.drawImage(im,0,i*k,k,k,0,0,uk,uk);d.set(x.getImageData(0,0,uk,uk).data,i*uk*uk*4)}const t=new T.DataArrayTexture(d,uk,uk,L);t.format=T.RGBAFormat;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
  f('lapis_c.webp',i=>U.uLC.value=larik(i,true));f('lapis_n.webp',i=>U.uLN.value=larik(i,false));
  [['paving_c.jpg','pc',1],['paving_n.jpg','pn',0],['rumput_c.jpg','rc',1],['rumput_n.jpg','rn',0]].forEach(([n,k,c])=>f(n,i=>{const t=new T.Texture(i);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;if(c)t.colorSpace=T.SRGBColorSpace;if(k[0]==='p')t.repeat.set(1/1.6,1/1.6);t.needsUpdate=true;siap(TXL[k],t)}))};
