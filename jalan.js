@@ -67,6 +67,13 @@ const TEMPAT=[['Gerbang',3.7,67,10],['Kincir dan kolam',19.5,50.5,14],['Mushola'
 function taruh(a,b){siapkan();const q=kosong(a[0],a[1])||kosong(...g(.3,-8));P.x=q[0];P.z=q[1];P.y=P.ym=q[2];P.vx=P.vz=0;P.pit=0;if(b)P.yaw=Math.atan2(b[0]-P.x,b[1]-P.z);P.inn=0}
 const depanKav=d=>{const c=cos(d.a),s=sin(d.a),u=(d.w[0]+d.w[1])/2,f=(v)=>[d.o[0]+u*c-v*s,d.o[1]+u*s+v*c];return[f(-3.6),f(5)]};
 
+/* ---------- rumah contoh ----------
+ Aturan: semua rumah di kompleks dilihat dari luar. Yang berisi ruangan hanya rumah contoh (tipe 45 dan 62);
+ dari rumah tipe 45 atau 62 mana pun, tombol di kartu membawa pengunjung ke dalam rumah contoh tipenya, lalu bisa kembali. */
+const DALAM={45:[[1.25,5.15],[1.75,7.6]],62:[[2,4.4],[1.5,7.4]]},contoh=t=>DALAM[t]&&G.rumahContoh().find(h=>h.tipe===t),contohDi=d=>G.rumahContoh().find(h=>h.d===d);
+let asal=null,petunjuk=null; // kavling asal sebelum masuk rumah contoh
+function taruhDalam(h){siapkan();const[a,b]=DALAM[h.tipe],p=h.wp(a[0],0,a[1]),q=h.wp(b[0],0,b[1]);P.x=p.x;P.z=p.z;P.y=P.ym=lantai(p.x,p.z,.3);P.vx=P.vz=0;P.pit=-.06;P.yaw=Math.atan2(q.x-p.x,q.z-p.z);P.inn=P.pintu=1}
+
 /* ---------- tampilan ---------- */
 const CT={39:'#25a81d',45:'#0f7fe8',52:'#ef4e8f',62:'#7a55f0'},$=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -75,16 +82,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #ksW{position:absolute;left:176px;top:14px;background:#fff;border-radius:12px;padding:12px 16px;font:700 21px/1.05 "League Spartan",sans-serif;max-width:calc(100vw - 300px)}
 #ksX{position:absolute;right:14px;top:14px}
 #ksK{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(470px,calc(100vw - 24px));background:#fff;border-radius:16px;padding:12px 12px 12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-left:7px solid var(--c,#b9c8ba);cursor:default}
-#ksK b{font:700 21px/1.1 "League Spartan",sans-serif}#ksK small{font-size:14.5px;line-height:1.4;color:var(--mute);display:block}#ksK[hidden]{display:none}#ksK .btn{min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}
+#ksK b{font:700 21px/1.1 "League Spartan",sans-serif}#ksK small{font-size:14.5px;line-height:1.4;color:var(--mute);display:block}#ksK[hidden]{display:none}#ksK .btn{min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}#ksK .dua{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}#ksK .dua .btn{flex:1 1 auto;justify-content:center}
 #ksJ,#ksL{display:none}
-#ks.sth #ksJ{display:block;position:absolute;left:22px;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;background:rgba(13,53,32,.34);border:2px solid rgba(255,255,255,.75);pointer-events:none}#ksJ i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff}
-#ks.sth #ksL{display:grid;place-items:center;position:absolute;right:22px;bottom:calc(120px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(13,53,32,.42);color:#fff;font-weight:700;font-size:15px}#ks.sth #ksL[aria-pressed=true]{background:var(--lime);color:#12301a;border-color:var(--lime)}
+#ks.sth #ksJ{display:block;position:absolute;left:22px;bottom:calc(166px + env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;background:rgba(13,53,32,.34);border:2px solid rgba(255,255,255,.75);pointer-events:none}#ksJ i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff}
+#ks.sth #ksL{display:grid;place-items:center;position:absolute;right:22px;bottom:calc(182px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(13,53,32,.42);color:#fff;font-weight:700;font-size:15px}#ks.sth #ksL[aria-pressed=true]{background:var(--lime);color:#12301a;border-color:var(--lime)}
 #ksH{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:max-content;max-width:min(430px,calc(100vw - 40px));background:rgba(13,53,32,.9);color:#fff;border-radius:16px;padding:16px 20px;font-size:16.5px;line-height:1.5;text-align:center;pointer-events:none;transition:opacity .4s}#ksH.off{opacity:0}#ksH b{color:var(--lime)}
 #ksP{position:absolute;inset:0;display:grid;place-items:center;background:rgba(9,26,17,.62);padding:14px;cursor:default}#ksP[hidden]{display:none}#ksP>div{background:#fff;border-radius:18px;padding:16px;display:grid;gap:12px;width:min(760px,100%);max-height:100%;overflow:auto;touch-action:pan-y}#ksP .h{display:flex;justify-content:space-between;align-items:center;gap:12px}#ksP h2{font-size:26px}#ksP canvas{width:100%;display:block;border-radius:12px;background:#dfe6da;cursor:pointer}
 #ksT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ksT button{min-height:46px;border:0;border-radius:10px;background:#eaf3e0;color:var(--deep);font-weight:700;font-size:15px;padding:4px 8px}#ksT button:hover{background:#d9ecc2}
 html.kel #sn{top:74px;right:14px;bottom:auto}
 @media(max-width:820px),(max-height:500px){#ksM{left:10px;top:10px;width:112px;height:112px}#ksW{left:130px;top:10px;font-size:17px;padding:10px 12px;max-width:calc(100vw - 236px)}#ksX{right:10px;top:10px;min-height:42px;padding:0 15px}#ksK{bottom:calc(12px + env(safe-area-inset-bottom,0px))}html.kel #sn{top:72px;right:10px;bottom:auto}html.kel #snl{top:52px;bottom:auto}#ksT{grid-template-columns:1fr 1fr}}
 @media(max-height:500px){#ksK{width:min(400px,calc(100vw - 330px))}#ks.sth #ksJ{bottom:22px}#ks.sth #ksL{bottom:34px}#ksP>div{grid-template-columns:1.5fr 1fr}#ksP .h{grid-column:1/-1}#ksT{grid-template-columns:1fr 1fr;align-content:start}}
+@media(max-width:380px){#ksK .dua .btn{padding:0 10px;font-size:14px}}@media(max-width:345px){#ksK .dua .btn{padding:0 6px;font-size:13px}}
 html.ksp #sn{visibility:hidden}
 .nogl .ksb{display:none!important}
 @media(max-width:820px),(max-height:500px){html:not(.nogl) #awal .kvb{display:none}}
@@ -109,13 +117,15 @@ function petaBesar(){const w=besar.clientWidth||600,r=Math.min(2,devicePixelRati
 const bukaPeta=v=>{$('ksP').hidden=!v;document.documentElement.classList.toggle('ksp',v);lepas();if(v){petaBesar();$('ksQ').focus()}else $('ksM').focus()};
 
 /* kartu dan keterangan */
-let kKav,tT=0,pesanT=0;const jt=n=>n>=1000?'Rp'+(n/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' miliar':'Rp'+n.toLocaleString('id-ID',{maximumFractionDigits:1})+' juta';
+let kKav,kKey,tT=0,pesanT=0;const jt=n=>n>=1000?'Rp'+(n/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' miliar':'Rp'+n.toLocaleString('id-ID',{maximumFractionDigits:1})+' juta';
 function kabar(t,ms){const h=$('ksH');h.innerHTML=t;h.classList.remove('off');pesanT=performance.now()+(ms||3500)}
-function kartu(d){if(d===kKav)return;kKav=d;const e=$('ksK');if(!d){e.hidden=true;return}e.hidden=false;const a=d.s===0;e.style.setProperty('--c',a?CT[d.t]:'#b9c8ba');
- e.innerHTML=`<div><b>${esc(d.id||d.b+' '+d.n)}</b><small>Tipe ${d.t}, tanah ${d.lt} m²${a?'<br>Tersedia, estimasi '+jt(d.h$):'<br>'+(d.s===1?'Dalam proses pemesanan':'Sudah terjual')}</small></div>`+(a?'<button class="btn" type="button" id="ksD">Lihat detail</button>':'')}
-function info(now){if(now-tT<180)return;tT=now;if(info.awal&&jalanJauh<1.5&&now<info.awal)pesanT=now+900;if(pesanT&&now>pesanT){info.awal=0;pesanT=0;$('ksH').classList.add('off')}
+function kartu(d,h,dlm){const k=h?'c'+h.tipe+(dlm?1:0)+(asal?asal.b+asal.n:''):d||null;if(k===kKey)return;kKey=k;kKav=h?null:d;const e=$('ksK');if(!k){e.hidden=true;return}e.hidden=false;
+ if(h){e.style.setProperty('--c',CT[h.tipe]);e.innerHTML=`<div><b>Rumah contoh tipe ${h.tipe}</b><small>${dlm?'Semua kamar di lantai dasar dan atas bisa dimasuki.':'Pintunya terbuka, masuk saja.'}</small></div>`+(asal?`<div class="dua"><button class="btn b2" type="button" id="ksB2">Kembali ke ${esc(asal.id||asal.b+' '+asal.n)}</button></div>`:'');return}
+ const a=d.s===0,c=contoh(d.t);e.style.setProperty('--c',a?CT[d.t]:'#b9c8ba');
+ e.innerHTML=`<div><b>${esc(d.id||d.b+' '+d.n)}</b><small>Tipe ${d.t}, tanah ${d.lt} m²${a?'<br>Tersedia, estimasi '+jt(d.h$):'<br>'+(d.s===1?'Dalam proses pemesanan':'Sudah terjual')}</small></div>`+(c?'<div class="dua"><button class="btn'+(a?' b2':'')+'" type="button" id="ksC">Masuk rumah contoh</button>':'')+(a?'<button class="btn" type="button" id="ksD">Lihat detail</button>':'')+(c?'</div>':'')}
+function info(now){if(now-tT<180)return;tT=now;if(info.awal&&jalanJauh<1.5&&now<info.awal)pesanT=now+900;if(pesanT&&now>pesanT){info.awal=0;pesanT=0;$('ksH').classList.add('off');if(petunjuk){petunjuk=null;kabar('Rumah ini dilihat dari luar.<br>Mau lihat isinya? Tekan <b>Masuk rumah contoh</b>.',5200)}}
  const h=diContoh(P.x,P.z),kv=h.dalam?h.h.d:lihatKav();let t;if(h.dalam)t=`Tipe ${h.h.tipe}, lantai ${P.y>2.6?'atas':'dasar'}`;else{const q=TEMPAT.map(e=>[e[0],Math.hypot(e[1]-P.x,e[2]-P.z)-e[3]]).filter(e=>e[1]<0).sort((a,b)=>a[1]-b[1])[0],b=bloknya();t=q?q[0]:kv?'Blok '+kv.b:b?'Blok '+b:'Jalan masuk'}
- if($('ksW').textContent!==t)$('ksW').textContent=t;kartu(h.dalam?null:kv);petaKecil();
+ if($('ksW').textContent!==t)$('ksW').textContent=t;{const r=h.dalam?asal&&h.h:kv&&contohDi(kv);kartu(h.dalam?null:kv,r||null,h.dalam)}petaKecil();
  if(nabrak){nabrak=0;if(!pesanT)kabar('Ini batas proyek',1600)}
  if(info.c!==h.h.tipe&&!h.dalam&&h.depan<4.5){info.c=h.h.tipe;kabar('Ini rumah contoh tipe '+h.h.tipe+'. <b>Pintunya terbuka, masuk saja.</b>',4200)}}
 
@@ -134,10 +144,11 @@ const sentuhan=()=>{if(!el.classList.contains('sth')){el.classList.add('sth')}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault())}
 $('ksL').onclick=()=>{IN.lari=!IN.lari;$('ksL').setAttribute('aria-pressed',IN.lari)};
 $('ksM').onclick=()=>bukaPeta(true);$('ksQ').onclick=()=>bukaPeta(false);$('ksX').onclick=()=>tutup();
-el.addEventListener('click',e=>{if(e.target.closest('#ksD')&&kKav)tutup(kKav)});
-const pindah=(a,b)=>{const f=$('fd');f.classList.add('on');setTimeout(()=>{taruh(a,b);G.dirty();kKav=undefined;setTimeout(()=>f.classList.remove('on'),90)},reduce?0:200)};
-$('ksT').onclick=e=>{const b=e.target.closest('button');if(!b)return;bukaPeta(false);pindah(...TJ[b.dataset.k][1]())};
-besar.onclick=e=>{const r=besar.getBoundingClientRect(),k=(BB[2]-BB[0])/r.width,x=BB[0]+(e.clientX-r.left)*k,z=BB[1]+(e.clientY-r.top)*k;const kv=D.kav.find(d=>{const X=x-d.o[0],Z=z-d.o[1],c=cos(d.a),s=sin(d.a);return d._p&&G.inPoly(d._p,X*c+Z*s,-X*s+Z*c)});if(kv){bukaPeta(false);pindah(...depanKav(kv));return}const q=kosong(x,z);if(!q){kabar('Titik itu di luar proyek',1800);bukaPeta(false);return}
+el.addEventListener('click',e=>{if(e.target.closest('#ksD')&&kKav)tutup(kKav);else if(e.target.closest('#ksC')&&kKav)masukContoh(kKav);else if(e.target.closest('#ksB2')&&asal){const d=asal;asal=null;pindah(...depanKav(d))}});
+const masukContoh=d=>{const h=contoh(d.t);if(!h)return;asal=d;petunjuk=null;info.c=h.tipe;pindah(h)};
+const pindah=(a,b)=>{lepas();petunjuk=null;const f=$('fd');f.classList.add('on');setTimeout(()=>{a.tipe?taruhDalam(a):taruh(a,b);G.dirty();kKav=kKey=undefined;setTimeout(()=>f.classList.remove('on'),90)},reduce?0:200)};
+$('ksT').onclick=e=>{const b=e.target.closest('button');if(!b)return;bukaPeta(false);asal=null;pindah(...TJ[b.dataset.k][1]())};
+besar.onclick=e=>{const r=besar.getBoundingClientRect(),k=(BB[2]-BB[0])/r.width,x=BB[0]+(e.clientX-r.left)*k,z=BB[1]+(e.clientY-r.top)*k;const kv=D.kav.find(d=>{const X=x-d.o[0],Z=z-d.o[1],c=cos(d.a),s=sin(d.a);return d._p&&G.inPoly(d._p,X*c+Z*s,-X*s+Z*c)});asal=null;if(kv){bukaPeta(false);pindah(...depanKav(kv));return}const q=kosong(x,z);if(!q){kabar('Titik itu di luar proyek',1800);bukaPeta(false);return}
  let d=null,m=1e9;for(const v of D.kav){const f=depanKav(v),h=Math.hypot(f[0][0]-q[0],f[0][1]-q[1]);if(h<m){m=h;d=f}}bukaPeta(false);pindah([q[0],q[1]],m<12?d[1]:null)};
 addEventListener('keydown',e=>{if(!on||e.ctrlKey||e.metaKey||e.altKey)return;const pt=!$('ksP').hidden;if(e.key==='Escape'){e.preventDefault();pt?bukaPeta(false):tutup();return}
  if(e.key==='Tab'){const f=[...el.querySelectorAll('button')].filter(b=>b.offsetParent&&(!pt||b.closest('#ksP'))),i=f.indexOf(document.activeElement);e.preventDefault();f.length&&f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();return}
@@ -145,10 +156,10 @@ addEventListener('keydown',e=>{if(!on||e.ctrlKey||e.metaKey||e.altKey)return;con
 addEventListener('keyup',e=>{TB[e.code]=0});addEventListener('blur',lepas);addEventListener('resize',()=>{if(on&&!$('ksP').hidden)petaBesar()});
 
 /* ---------- masuk dan keluar ---------- */
-function mulai(ke){if(on||!G.ready||!window.FGGHalaman)return;siapkan();dasar();const f=$('fd');f.classList.add('on');setTimeout(()=>{on=true;window.FGGHalaman.masuk();const t=typeof ke==='object'&&ke?depanKav(ke):TJ[ke||'gate'][1]();taruh(...t);jalanJauh=0;info.c=0;info.awal=performance.now()+20000;kKav=undefined;$('ksK').hidden=true;el.classList.add('on');document.documentElement.classList.add('kel');
+function mulai(ke){if(on||!G.ready||!window.FGGHalaman)return;siapkan();dasar();const f=$('fd');f.classList.add('on');setTimeout(()=>{on=true;window.FGGHalaman.masuk();const t=typeof ke==='object'&&ke?depanKav(ke):TJ[ke||'gate'][1]();taruh(...t);jalanJauh=0;info.c=0;info.awal=performance.now()+20000;kKav=kKey=undefined;asal=null;petunjuk=typeof ke==='object'&&ke&&contoh(ke.t)&&!contohDi(ke)?ke:null;$('ksK').hidden=true;el.classList.add('on');document.documentElement.classList.add('kel');
   G.setJalan((dt,p,l,S)=>{if($('ksP').hidden)kamera(dt,p,l,S);else kamera(0,p,l,S);info(performance.now())});
   kabar(el.classList.contains('sth')?'<b>Ibu jari kiri</b> untuk jalan.<br><b>Geser di kanan</b> untuk melihat sekeliling.':'<b>W A S D</b> atau <b>panah</b> untuk jalan, <b>Shift</b> untuk lari.<br><b>Geser mouse</b> untuk melihat sekeliling.',5200);$('ksX').focus({preventScroll:true});setTimeout(()=>f.classList.remove('on'),120)},reduce?0:230)}
 function tutup(d){if(!on)return;const f=$('fd');f.classList.add('on');lepas();setTimeout(()=>{on=false;$('ksP').hidden=true;G.setJalan(null);el.classList.remove('on');document.documentElement.classList.remove('kel','ksp');window.FGGHalaman.keluar(d||null);setTimeout(()=>f.classList.remove('on'),140)},reduce?0:220)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jalan]');if(!b)return;e.preventDefault();const k=b.dataset.jalan;mulai(TJ[k]?k:D.kav.find(d=>d.b+' '+d.n===k))});
-window.FGGJalan={mulai,tutup,uji:{P,IN,TB,langkah,siapkan,taruh,lantai,bebas,boleh,kosong,diContoh,depanKav,TJ,K,aktif:()=>on}};
+window.FGGJalan={mulai,tutup,uji:{P,IN,TB,langkah,siapkan,taruh,taruhDalam,lantai,bebas,boleh,kosong,diContoh,depanKav,contoh,TJ,K,aktif:()=>on}};
 })();

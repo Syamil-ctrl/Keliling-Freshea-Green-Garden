@@ -1,9 +1,10 @@
-// Rumah contoh tipe 45: berdiri di kavling Chrysanthemum 22, bisa dimasuki lewat tur interior dan Keliling sendiri.
+// Rumah contoh tipe 45: berdiri di kavling Chrysanthemum 7, bisa dimasuki lewat tur interior dan Keliling sendiri.
+// Pilih kavling yang TIDAK sedang dijual (status 1 atau 2), sama seperti rumah contoh 62 di Freesia C10. Kavling yang dijual selalu dilihat dari luar.
 // Dinding, kusen, lantai, tangga, dan atap diambil dari bedah.js (ukuran gambar kerja). Perabot mengikuti denah brosur.
 // Untuk memindah rumah contoh ini ke kavling tipe 45 lain, ganti KAVLING (paling pas di kavling berlebar 4 m).
 (function(){
 const G3=window.FGG3D,BD=window.FGGBedah;if(!G3||!G3.alat||!BD||!BD.rakit)return;
-const KAVLING='Chrysanthemum 22',{T,Geo,patch,hadap,lerp,C}=G3.alat,{F0,F1,CB,RB,O,tangga}=BD.uk,NAIK=.05;
+const KAVLING='Chrysanthemum 7',{T,Geo,patch,hadap,lerp,C}=G3.alat,{F0,F1,CB,RB,O,tangga}=BD.uk,NAIK=.05;
 // sudut pandang tur: p posisi mata, l arah pandang (x dari sisi pintu utama, tinggi, z dari jalan)
 const SPOT={teras:{p:[2.75,1.7,.7],l:[1.3,1.75,4.6]},tamu:{p:[1.75,1.72,4.95],l:[1.0,1.05,7.4]},dapur:{p:[2.3,1.72,6.75],l:[.75,1.15,8.7]},tangga:{p:[1.15,1.72,7.35],l:[3.3,1.65,5.1]},wc:{p:[3.5,1.68,8.35],l:[3.46,.75,6.4]},
  utama:{p:[2.6,4.95,5.3],l:[.85,4.0,3.6]},kerja:{p:[2.3,5.0,3.28],l:[3.5,4.1,4.35]},anak:{p:[1.62,4.95,6.55],l:[.65,4.0,8.6]},mandi:{p:[2.2,4.98,7.84],l:[3.35,4.0,8.55]},balkon:{p:[2,4.95,2.75],l:[2.5,3.9,-6]}};
@@ -33,6 +34,7 @@ G3.contoh45={kavling:KAVLING,bangun(d,i,s,scene,glass,PADAT,ubahS){
  /* ---------- lantai dan benda padat untuk mode jalan ---------- */
  pad(.05,3.95,4.45,8.85,0,F0+.01);pad(.1,1.5,3.3,4.5,0,F0-.03);pad(.1,3.9,8.85,9.95,0,.06);
  for(const q of[[0,4,2.98,4.6],[0,2.97,4.5,7.72],[0,4,7.65,8.85],[.5,3.5,2.15,3.05]])pad(...q,3,F1+.01);
+ pad(2.9,3.09,6.95,7.66,3,F1+.01,2); // bordes: menutup celah 8 cm antara anak tangga teratas dan lantai atas, tanpa ini pejalan tersangkut di ujung tangga
  {const Z=tangga();for(const t of Z)PADAT.push({p:t.P.map(q=>{const v=wp(q[0],0,q[1]);return[v.x,v.z]}),y0:t.y-.2+NAIK,y1:t.y+NAIK,r:0,m:2,i})}
  pad(.1,2.31,8.14,8.75,F0,F0+.86,1);pad(3.24,3.66,6.27,6.95,F0,F0+.5,1);pad(3.2,3.9,8.12,8.54,F1,F1+.5,1);pad(0,.44,.28,2.42,0,1.2,1);
  /* ---------- perabot ---------- */
